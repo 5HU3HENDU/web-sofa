@@ -37,16 +37,16 @@ async function main() {
     $("settings").hidden = !open;
     $("gear").setAttribute("aria-expanded", String(open));
   };
-  const ISO = 50; // fixed classic angle
+  const ISO = 50; // classic isometric angle = tilt 0; the slider is an offset from it
   const setMode = (iso) => {
     $("mode-iso").setAttribute("aria-pressed", String(iso));
     $("mode-25d").setAttribute("aria-pressed", String(!iso));
     $("tilt-row").hidden = iso;
-    if (iso) { $("tilt").value = ISO; city.setTilt(ISO); }
+    if (iso) { $("tilt").value = 0; city.setTilt(ISO); }
   };
   $("mode-iso").onclick = () => setMode(true);
   $("mode-25d").onclick = () => setMode(false);
-  $("tilt").oninput = (e) => city.setTilt(Number(e.target.value));
+  $("tilt").oninput = (e) => city.setTilt(ISO + Number(e.target.value));
   setMode(true);
   DISTRICTS.forEach((d, i) => {
     const b = document.createElement("button");

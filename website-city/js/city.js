@@ -405,7 +405,8 @@ export function setData(data) {
       return t * t * (3 - 2 * t);
     };
     function drawGround() {
-      quad([P2(-6, -6, 0), P2(MAPX + 6, -6, 0), P2(MAPX + 6, MAPY + 6, 0), P2(-6, MAPY + 6, 0)], "#c4dfa9");
+      quad([P2(-46, -46, 0), P2(MAPX + 46, -46, 0), P2(MAPX + 46, MAPY + 46, 0), P2(-46, MAPY + 46, 0)], "#efe2b4");
+      quad([P2(-42, -42, 0), P2(MAPX + 42, -42, 0), P2(MAPX + 42, MAPY + 42, 0), P2(-42, MAPY + 42, 0)], "#c4dfa9");
       quad([P2(0, 0, 0), P2(MAPX, 0, 0), P2(MAPX, MAPY, 0), P2(0, MAPY, 0)], "#4b515b");
       g.save();
       g.strokeStyle = "#e9dca4";
@@ -457,6 +458,38 @@ export function setData(data) {
         }
       });
     }
+    // Living sky: drifting clouds with soft ground shadows, and flocks of birds. Screen-space, purely decorative.
+    const clouds = Array.from({ length: 7 }, (_, i) => ({ x: (i * 0.173 + 0.05) % 1, y: ((i * 0.37) % 1), r: 40 + (i % 4) * 22, v: 6 + (i % 3) * 3 }));
+    const birds = Array.from({ length: 9 }, (_, i) => ({ x: (i * 0.29) % 1, y: 0.1 + ((i * 0.23) % 0.5), v: 28 + (i % 3) * 8, ph: i * 1.7 }));
+    function drawSky(now) {
+      const t = now / 1000;
+      clouds.forEach((c) => {
+        const x = ((c.x * (W3 + 300) + t * c.v) % (W3 + 300)) - 150;
+        const y = c.y * H2;
+        g.fillStyle = "rgba(40,60,40,0.07)";
+        g.beginPath();
+        g.ellipse(x + 30, y + 40, c.r * 1.2, c.r * 0.45, 0, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = "rgba(255,255,255,0.42)";
+        g.beginPath();
+        g.ellipse(x, y, c.r, c.r * 0.38, 0, 0, Math.PI * 2);
+        g.ellipse(x - c.r * 0.5, y + c.r * 0.08, c.r * 0.6, c.r * 0.28, 0, 0, Math.PI * 2);
+        g.ellipse(x + c.r * 0.5, y + c.r * 0.06, c.r * 0.65, c.r * 0.3, 0, 0, Math.PI * 2);
+        g.fill();
+      });
+      g.strokeStyle = "rgba(30,40,50,0.7)";
+      g.lineWidth = 1.5;
+      birds.forEach((b) => {
+        const x = ((b.x * (W3 + 100) + t * b.v) % (W3 + 100)) - 50;
+        const y = b.y * H2 + Math.sin(t * 0.8 + b.ph) * 12;
+        const f = Math.sin(t * 9 + b.ph) * 4;
+        g.beginPath();
+        g.moveTo(x - 6, y - f);
+        g.quadraticCurveTo(x - 2, y - 3, x, y);
+        g.quadraticCurveTo(x + 2, y - 3, x + 6, y - f);
+        g.stroke();
+      });
+    }
     function frame(now) {
       if (!alive) return;
       const dt3 = Math.min(0.05, (now - last) / 1e3);
@@ -480,7 +513,7 @@ export function setData(data) {
       });
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, W3, H2);
-      g.fillStyle = "#c4dfa9";
+      g.fillStyle = "#7cc3e3";
       g.fillRect(0, 0, W3, H2);
       polys = [];
       drawGround();
@@ -537,6 +570,7 @@ export function setData(data) {
       };
       hl2(selected, 0.3);
       if (hover !== selected) hl2(hover, 0.2);
+      drawSky(now);
       const ratio = cam.s / fit;
       const la2 = smooth(1.7, 2.3, ratio);
       SITES.forEach((s) => {
