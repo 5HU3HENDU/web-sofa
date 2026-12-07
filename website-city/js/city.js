@@ -21,10 +21,10 @@ export function setData(data) {
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
-  var CW = 17.4;
-  var CH = 11.6;
+  var CW = 27;
+  var CH = 18;
   var R3 = 5;
-  var LOT = 5.8;
+  var LOT = 9;
   var COLS = 2, ROWS = 3;
   var REF_X = 2 * CW + 3 * R3, REF_Y = 3 * CH + 4 * R3;
   var MAPX = REF_X;
@@ -272,7 +272,7 @@ export function setData(data) {
     function resetT() {
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    function decorateFace(b, fw, fh, siteId, withSign, signOnly) {
+    function decorateFace(b, fw, fh, siteId, withSign) {
       const light = lum(b.c) > 0.55;
       let px = fw * 0.78 > 1.9 ? 1.9 : fw * 0.78;
       let ph = px * 0.72;
@@ -311,7 +311,6 @@ export function setData(data) {
         nameLayout = { lines, fs2, ty: sy + ph + gap };
         if (window.__faceLog) window.__faceLog.push({ id: siteId, fw, fh, sy, ph, ty: nameLayout.ty, bottom: nameLayout.ty + lines.length * fs2 * 1.1, fs: fs2, lines: lines.length });
       }
-      if (!signOnly) {
       const cols = Math.floor((fw - 0.3) / 0.55);
       const rows = Math.floor((fh - 0.5) / 0.7);
       g.fillStyle = light ? "rgba(20,40,70,0.22)" : "rgba(255,255,255,0.24)";
@@ -330,7 +329,6 @@ export function setData(data) {
           g.fillRect(0, 0.1 + i * 0.13, fw, 0.13);
         }
       }
-      }
       if (nameLayout) {
         const { lines, fs2, ty } = nameLayout;
         if (fs2 * cam.s >= 4) {
@@ -339,13 +337,6 @@ export function setData(data) {
           g.textBaseline = "top";
           g.fillStyle = light ? "#16181d" : "#ffffff";
           g.font = "600 " + fs2 + "px " + NAME_FONT;
-          if (signOnly) {
-            // overlay pass: outline in the wall colour so the name stays readable over a neighbour
-            g.lineJoin = "round";
-            g.lineWidth = Math.max(0.12, 2.5 / cam.s);
-            g.strokeStyle = b.c;
-            lines.forEach((ln, li) => g.strokeText(ln, fw / 2, ty + li * fs2 * 1.1));
-          }
           lines.forEach((ln, li) => g.fillText(ln, fw / 2, ty + li * fs2 * 1.1));
           g.restore();
         }
@@ -365,7 +356,6 @@ export function setData(data) {
         }
       }
     }
-    let signs = [];
     function drawBox(b, siteId) {
       const { x: x2, y, w: w2, d, z0, z1 } = b;
       const left = [P2(x2, y + d, z0), P2(x2 + w2, y + d, z0), P2(x2 + w2, y + d, z1), P2(x2, y + d, z1)];
@@ -382,13 +372,11 @@ export function setData(data) {
         faceTransform(x2, y + d, z1, 1, 0, 0, 0, 0, -1);
         decorateFace(b, w2, fh, siteId, !!b.main && side === "y");
         g.restore();
-        if (b.main && siteId && side === "y") signs.push({ b, fw: w2, fh, siteId, face: "y" });
         g.save();
         faceTransform(x2 + w2, y + d, z1, 0, -1, 0, 0, 0, -1);
         g.globalAlpha = 1;
         decorateFace(b, d, fh, siteId, !!b.main && side === "x");
         g.restore();
-        if (b.main && siteId && side === "x") signs.push({ b, fw: d, fh, siteId, face: "x" });
         g.save();
         resetT();
         g.restore();
@@ -588,7 +576,6 @@ export function setData(data) {
       g.fillStyle = "#7cc3e3";
       g.fillRect(0, 0, W3, H2);
       polys = [];
-      signs = [];
       drawGround();
       const items = [];
       const keyOf = (x2, y, z3 = 0) => (x2 + y) * C + z3 * 1e-3;
@@ -631,17 +618,6 @@ export function setData(data) {
           g.fill();
         } else if (it3.boxes) it3.boxes.forEach((b) => drawBox(b, it3.site));
       });
-      // signs are drawn again on top so no neighbour, tree or car can hide a name or logo
-      signs.forEach((q) => {
-        const { x: x2, y, w: w2, d, z1 } = q.b;
-        g.save();
-        if (q.face === "y") faceTransform(x2, y + d, z1, 1, 0, 0, 0, 0, -1);
-        else faceTransform(x2 + w2, y + d, z1, 0, -1, 0, 0, 0, -1);
-        decorateFace(q.b, q.fw, q.fh, q.siteId, true, true);
-        g.restore();
-      });
-      signs = [];
-      resetT();
       const hl2 = (id2, alpha) => {
         if (!id2) return;
         g.fillStyle = `rgba(255,255,255,${alpha})`;
