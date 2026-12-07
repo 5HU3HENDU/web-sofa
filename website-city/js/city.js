@@ -21,10 +21,10 @@ export function setData(data) {
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
-  var CW = 12.9;
-  var CH = 8.6;
-  var R3 = 2.4;
-  var LOT = 4.3;
+  var CW = 17.4;
+  var CH = 11.6;
+  var R3 = 5;
+  var LOT = 5.8;
   var COLS = 2, ROWS = 3;
   var REF_X = 2 * CW + 3 * R3, REF_Y = 3 * CH + 4 * R3;
   var MAPX = REF_X;
@@ -585,12 +585,18 @@ export function setData(data) {
       if (hover !== selected) hl2(hover, 0.2);
       drawSky(now);
       const ratio = cam.s / fit;
-      const la2 = smooth(1.7, 2.3, ratio);
+      const la2 = smooth(1.35, 1.8, cam.s / cover);
+      const taken = new Set();
       SITES.forEach((s) => {
         const i = info[s.id];
         const a = P2(i.cx, i.cy, i.top + 0.2);
         if (a[0] < -60 || a[0] > W3 + 60 || a[1] < -20 || a[1] > H2 + 60) return;
         if (s.id === hover) return;
+        if (la2 > 0) {
+          const bk = Math.floor(a[0] / 130) + "," + Math.floor(a[1] / 44);
+          if (taken.has(bk)) return;
+          taken.add(bk);
+        }
         chip(a[0], a[1], s.name, s.id, 12, la2);
       });
       const da2 = 1 - smooth(1.25, 1.8, ratio);
@@ -749,7 +755,7 @@ export function setData(data) {
       focusDistrict(i) {
         const d = DISTRICTS[i];
         const cell = cellOf(d.col, d.row);
-        startFly({ cx: cell.x + CW / 2, cy: cell.y + CH / 2 + 1.5, s: fit * 3 });
+        startFly({ cx: cell.x + CW / 2, cy: cell.y + CH / 2 + 1.5, s: Math.max(fit * 3, cover * 1.9) });
       },
       setSelected(id2) {
         setSelectedInner(id2);
