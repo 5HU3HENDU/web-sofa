@@ -274,10 +274,43 @@ export function setData(data) {
     }
     function decorateFace(b, fw, fh, siteId, withSign) {
       const light = lum(b.c) > 0.55;
-      const px = fw * 0.78 > 1.9 ? 1.9 : fw * 0.78;
-      const ph = px * 0.72;
-      const sx = (fw - px) / 2;
-      const sy = Math.max(0.5, (fh - ph) / 2);
+      let px = fw * 0.78 > 1.9 ? 1.9 : fw * 0.78;
+      let ph = px * 0.72;
+      let sx = (fw - px) / 2;
+      let sy = Math.max(0.5, (fh - ph) / 2);
+      // names mode: lay out the name first, then fit the logo plate above it so they never overlap
+      let nameLayout = null;
+      if (withSign && siteId && namesOn) {
+        const nm = info[siteId].name;
+        const maxW = fw * 0.92;
+        g.save();
+        g.font = "600 1px " + NAME_FONT;
+        const words = nm.split(" ");
+        let lines = [nm];
+        let fs2 = Math.min(0.95, maxW / g.measureText(nm).width);
+        if (fs2 < 0.6 && words.length > 1) {
+          let best = null;
+          for (let k = 1; k < words.length; k++) {
+            const a = words.slice(0, k).join(" "), c = words.slice(k).join(" ");
+            const wmax = Math.max(g.measureText(a).width, g.measureText(c).width);
+            if (!best || wmax < best.w) best = { w: wmax, l: [a, c] };
+          }
+          lines = best.l;
+          fs2 = Math.min(0.95, maxW / best.w);
+        }
+        g.restore();
+        // text may take at most 40% of the wall height
+        const maxBand = fh * 0.4;
+        let band = lines.length * fs2 * 1.1 + 0.1;
+        if (band > maxBand) { fs2 *= maxBand / band; band = maxBand; }
+        const top = 0.3, gap = 0.12;
+        const availH = fh - band - gap - top - 0.08;
+        if (availH < ph) { ph = Math.max(0.3, availH); px = Math.min(px, ph / 0.72); ph = px * 0.72; }
+        sx = (fw - px) / 2;
+        sy = top + Math.max(0, (availH - ph) / 2);
+        nameLayout = { lines, fs2, ty: sy + ph + gap };
+        if (window.__faceLog) window.__faceLog.push({ id: siteId, fw, fh, sy, ph, ty: nameLayout.ty, bottom: nameLayout.ty + lines.length * fs2 * 1.1, fs: fs2, lines: lines.length });
+      }
       const cols = Math.floor((fw - 0.3) / 0.55);
       const rows = Math.floor((fh - 0.5) / 0.7);
       g.fillStyle = light ? "rgba(20,40,70,0.22)" : "rgba(255,255,255,0.24)";
@@ -296,33 +329,17 @@ export function setData(data) {
           g.fillRect(0, 0.1 + i * 0.13, fw, 0.13);
         }
       }
-      if (withSign && siteId && namesOn) {
-        const nm = info[siteId].name;
-        const maxW = fw * 0.92;
-        g.save();
-        g.font = "600 1px " + NAME_FONT;
-        g.textAlign = "center";
-        g.textBaseline = "top";
-        const words = nm.split(" ");
-        let lines = [nm];
-        let fs2 = Math.min(0.95, maxW / g.measureText(nm).width);
-        if (fs2 < 0.6 && words.length > 1) {
-          let best = null;
-          for (let k = 1; k < words.length; k++) {
-            const a = words.slice(0, k).join(" "), c = words.slice(k).join(" ");
-            const wmax = Math.max(g.measureText(a).width, g.measureText(c).width);
-            if (!best || wmax < best.w) best = { w: wmax, l: [a, c] };
-          }
-          lines = best.l;
-          fs2 = Math.min(0.95, maxW / best.w);
-        }
+      if (nameLayout) {
+        const { lines, fs2, ty } = nameLayout;
         if (fs2 * cam.s >= 4) {
-          const ty = Math.min(sy + ph + 0.2, fh - lines.length * fs2 * 1.1 - 0.1);
+          g.save();
+          g.textAlign = "center";
+          g.textBaseline = "top";
           g.fillStyle = light ? "#16181d" : "#ffffff";
           g.font = "600 " + fs2 + "px " + NAME_FONT;
           lines.forEach((ln, li) => g.fillText(ln, fw / 2, ty + li * fs2 * 1.1));
+          g.restore();
         }
-        g.restore();
       }
       if (withSign && siteId) {
         const s = info[siteId].site;
@@ -588,6 +605,7 @@ export function setData(data) {
         else items.push({ key: keyOf(p.x, p.y), person: { x: p.x, y: p.y, c: w2.c } });
       });
       items.sort((a, b) => a.key - b.key);
+      drawSky(now); // behind buildings so clouds never cover names or logos
       items.forEach((it3) => {
         if (it3.tree) drawTree(it3.tree);
         else if (it3.person) {
@@ -613,7 +631,6 @@ export function setData(data) {
       };
       hl2(selected, 0.3);
       if (hover !== selected) hl2(hover, 0.2);
-      drawSky(now);
       const ratio = cam.s / fit;
       const la2 = smooth(1.35, 1.8, cam.s / cover);
       const taken = new Set();
