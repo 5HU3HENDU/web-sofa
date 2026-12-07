@@ -2,15 +2,18 @@
 export let SITES = [];
 export let DISTRICTS = [];
 export function setData(data) {
-  DISTRICTS = data.categories.map((c) => ({ name: c.name, col: c.layout.col, row: c.layout.row, tint: c.tint }));
+  DISTRICTS = data.categories.map((c) => ({ name: c.name, col: c.layout.col, row: c.layout.row, tint: c.tint, count: c.sites.length }));
   SITES = data.categories.flatMap((c) => c.sites.map((s) => ({
     id: s.id, name: s.name, cat: c.name, domain: s.domain, desc: s.description, shape: s.shape,
     brand: s.colors.brand, wall: s.colors.wall, trim: s.colors.trim, path: s.logo.path, mono: s.logo.text || s.name.trim()[0].toUpperCase()
   })));
   COLS = Math.max(...DISTRICTS.map((d) => d.col)) + 1;
   ROWS = Math.max(...DISTRICTS.map((d) => d.row)) + 1;
+  ROWH = [];
+  DISTRICTS.forEach((d) => { ROWH[d.row] = Math.max(ROWH[d.row] || 0, dH(d)); });
   MAPX = COLS * CW + (COLS + 1) * R3;
-  MAPY = ROWS * CH + (ROWS + 1) * R3;
+  MAPY = ROWH.reduce((a, b) => a + b, 0) + (ROWS + 1) * R3;
+  REF_Y = 3 * (MAPY - (ROWS + 1) * R3) / ROWS + 4 * R3;
 }
 
   
@@ -25,6 +28,10 @@ export function setData(data) {
   var CH = 11.6;
   var R3 = 5;
   var LOT = 5.8;
+  var ROWH = [];
+  function dLots(d) { return Math.max(2, Math.ceil(Math.max(d.count || 0, 1) / 3)); }
+  function dH(d) { return dLots(d) * LOT; }
+  function roadY(r) { let y = R3 / 2; for (let i = 0; i < r; i++) y += ROWH[i] + R3; return y; }
   var COLS = 2, ROWS = 3;
   var REF_X = 2 * CW + 3 * R3, REF_Y = 3 * CH + 4 * R3;
   var MAPX = REF_X;
@@ -138,7 +145,7 @@ export function setData(data) {
     });
     const statics = [];
     const info = {};
-    const cellOf = (col, row) => ({ x: R3 + col * (CW + R3), y: R3 + row * (CH + R3) });
+    const cellOf = (col, row) => { let y = R3; for (let r = 0; r < row; r++) y += ROWH[r] + R3; return { x: R3 + col * (CW + R3), y }; };
     const bySlot = {};
     SITES.forEach((s) => {
       const di = DISTRICTS.findIndex((d) => d.name === s.cat);
@@ -162,7 +169,8 @@ export function setData(data) {
         return;
       }
       const used = bySlot[d.name] + 1;
-      for (let n = used; n < 6; n++) {
+      const slots = dLots(d) * 3;
+      for (let n = used; n < slots; n++) {
         const lx = cell.x + n % 3 * LOT;
         const ly = cell.y + Math.floor(n / 3) * LOT;
         statics.push({ key: 0, tree: { x: lx + 1.2, y: ly + 1.4, r: 0.8 } });
@@ -173,7 +181,7 @@ export function setData(data) {
     DISTRICTS.forEach((d) => {
       if (d.name === "Park") return;
       const cell = cellOf(d.col, d.row);
-      [[0.35, 0.35], [CW - 0.35, 0.35], [0.35, CH - 0.35], [CW - 0.35, CH - 0.35]].forEach(([dx, dy]) => statics.push({ key: 0, tree: { x: cell.x + dx, y: cell.y + dy, r: 0.4 } }));
+      [[0.35, 0.35], [CW - 0.35, 0.35], [0.35, dH(d) - 0.35], [CW - 0.35, dH(d) - 0.35]].forEach(([dx, dy]) => statics.push({ key: 0, tree: { x: cell.x + dx, y: cell.y + dy, r: 0.4 } }));
     });
     const carCols = ["#e63946", "#f4a261", "#2a9d8f", "#457b9d", "#f1faee", "#ffd166", "#9b5de5", "#222222"];
     const cars = [];
@@ -181,7 +189,7 @@ export function setData(data) {
       const axis = i % 2 ? "x" : "y";
       const dir = rnd() < 0.5 ? 1 : -1;
       const roadIdx = axis === "x" ? Math.floor(rnd() * (ROWS + 1)) : Math.floor(rnd() * (COLS + 1));
-      const centre = axis === "x" ? roadIdx * (CH + R3) + R3 / 2 : roadIdx * (CW + R3) + R3 / 2;
+      const centre = axis === "x" ? roadY(roadIdx) : roadIdx * (CW + R3) + R3 / 2;
       cars.push({ axis, lane: centre + dir * 0.5, t: rnd() * (axis === "x" ? MAPX : MAPY), dir, v: 1.3 + rnd() * 1.4, c: carCols[i % carCols.length] });
     }
     const walkers = [];
@@ -194,7 +202,7 @@ export function setData(data) {
       const d = DISTRICTS[w2.cell];
       const cell = cellOf(d.col, d.row);
       const ins = w2.dog ? 0.7 : 0.3;
-      const pw = CW - 2 * ins, ph = CH - 2 * ins;
+      const pw = CW - 2 * ins, ph = dH(d) - 2 * ins;
       const per = 2 * (pw + ph);
       let p = (w2.t % 1 + 1) % 1 * per;
       let x2 = 0, y = 0;
@@ -451,23 +459,87 @@ export function setData(data) {
       g.fillText(name, cx + 8 + ic2 + 5, cy + h2 / 2 + 0.5);
       g.restore();
     }
-    function pill(x2, y, label, color, alpha) {
-      if (alpha <= 0.01) return;
+    // per-district height of the tallest flag tip, so banners clear every flag
+    const catTop = {};
+    SITES.forEach((s) => { const i = info[s.id]; catTop[s.cat] = Math.max(catTop[s.cat] || 0, i.fz + FLAG_RISE); });
+    // Cloth banner stretched between two poles, sagging like the hand-drawn reference; carries the district name.
+    function drawBanner(d, alpha, now) {
+      if (d.name === "Park" || alpha <= 0.01) return;
+      const cell = cellOf(d.col, d.row);
+      const dh = dH(d);
+      const ccx = cell.x + CW / 2, ccy = cell.y + dh / 2;
+      const off = 4.6;
+      const p1 = { x: ccx - off, y: ccy + off };
+      const p2 = { x: ccx + off, y: ccy - off };
+      const zTop = (catTop[d.name] || 5) + 3.7;
+      const b1 = P2(p1.x, p1.y, 0.14), t1 = P2(p1.x, p1.y, zTop + 0.35);
+      const b2 = P2(p2.x, p2.y, 0.14), t2 = P2(p2.x, p2.y, zTop + 0.35);
       g.save();
       g.globalAlpha = alpha;
-      g.font = "700 12px system-ui, -apple-system, Segoe UI, sans-serif";
-      const tw = g.measureText(label).width;
-      const w2 = tw + 28, h2 = 24;
-      g.fillStyle = "rgba(22,24,29,0.86)";
-      rr2(g, x2 - w2 / 2, y - h2 / 2, w2, h2, 12);
-      g.fill();
-      g.fillStyle = color;
+      g.strokeStyle = "#5a4632";
+      g.lineWidth = Math.max(1.2, cam.s * 0.09);
       g.beginPath();
-      g.arc(x2 - w2 / 2 + 11, y, 4, 0, Math.PI * 2);
+      g.moveTo(b1[0], b1[1]);
+      g.lineTo(t1[0], t1[1]);
+      g.moveTo(b2[0], b2[1]);
+      g.lineTo(t2[0], t2[1]);
+      g.stroke();
+      g.fillStyle = "#5a4632";
+      [t1, t2].forEach((t) => {
+        g.beginPath();
+        g.arc(t[0], t[1], Math.max(1.6, cam.s * 0.16), 0, Math.PI * 2);
+        g.fill();
+      });
+      const x1 = t1[0], y1 = t1[1], x2 = t2[0], y2 = t2[1];
+      const wpx = x2 - x1;
+      // screen-space cloth height, like the site flags, so it stays readable at any tilt
+      const h = Math.max(14, Math.min(30, cam.s * 1.1));
+      const sag1 = h * 0.28, sag2 = h * 0.6;
+      const N2 = 16;
+      const topE = [], botE = [];
+      for (let k = 0; k <= N2; k++) {
+        const u = k / N2, bow = 4 * u * (1 - u);
+        const wave = Math.sin(now / 900 + u * 5 + ccx) * h * 0.03;
+        topE.push([x1 + wpx * u, y1 + (y2 - y1) * u + sag1 * bow + wave]);
+        botE.push([x1 + wpx * u, y1 + (y2 - y1) * u + h + sag2 * bow + wave]);
+      }
+      g.beginPath();
+      g.moveTo(topE[0][0], topE[0][1]);
+      topE.forEach((pt) => g.lineTo(pt[0], pt[1]));
+      for (let k = N2; k >= 0; k--) g.lineTo(botE[k][0], botE[k][1]);
+      g.closePath();
+      g.fillStyle = d.tint;
       g.fill();
-      g.fillStyle = "#fff";
+      g.lineWidth = Math.max(0.75, cam.s * 0.04);
+      g.strokeStyle = shade(d.tint, 0.62);
+      g.stroke();
+      g.strokeStyle = "rgba(30,30,40,0.16)";
+      g.lineWidth = Math.max(0.6, cam.s * 0.03);
+      [0.07, 0.16].forEach((u0) => {
+        const u1 = u0 + 0.3;
+        g.beginPath();
+        g.moveTo(x1 + wpx * u0, y1 + sag1 * 4 * u0 * (1 - u0));
+        g.quadraticCurveTo(x1 + wpx * (u0 + 0.12), y1 + h * 0.75 + sag2 * 0.7, x1 + wpx * u1, y1 + h + sag2 * 4 * u1 * (1 - u1) * 0.85);
+        g.stroke();
+        g.beginPath();
+        g.moveTo(x2 - wpx * u0, y2 + sag1 * 4 * u0 * (1 - u0));
+        g.quadraticCurveTo(x2 - wpx * (u0 + 0.12), y2 + h * 0.75 + sag2 * 0.7, x2 - wpx * u1, y2 + h + sag2 * 4 * u1 * (1 - u1) * 0.85);
+        g.stroke();
+      });
+      let fs = Math.min(h * 0.52, cam.s * 1.6);
+      g.font = "700 " + fs + "px " + NAME_FONT;
+      const tw = g.measureText(d.name).width;
+      if (tw > wpx * 0.84) {
+        fs = Math.max(4, fs * wpx * 0.84 / tw);
+        g.font = "700 " + fs + "px " + NAME_FONT;
+      }
+      const midY = y1 + (y2 - y1) / 2 + (sag1 + h + sag2) / 2;
+      g.fillStyle = "#2e2a24";
+      g.textAlign = "center";
       g.textBaseline = "middle";
-      g.fillText(label, x2 - w2 / 2 + 19, y + 0.5);
+      g.fillText(d.name, (x1 + x2) / 2, midY + 0.5);
+      g.textAlign = "start";
+      g.textBaseline = "alphabetic";
       g.restore();
     }
     const smooth = (a, b, v) => {
@@ -482,8 +554,9 @@ export function setData(data) {
       g.strokeStyle = "#e9dca4";
       g.lineWidth = Math.max(1, cam.s * 0.07);
       g.setLineDash([cam.s * 0.8, cam.s * 0.7]);
-      for (let r = 0; r < ROWS + 1; r++) {
-        const yc2 = r * (CH + R3) + R3 / 2;
+      for (let r = 0, yRoad = 0; r < ROWS + 1; r++) {
+        const yc2 = yRoad + R3 / 2;
+        if (r < ROWS) yRoad += R3 + ROWH[r];
         const a = P2(0, yc2, 0), b = P2(MAPX, yc2, 0);
         g.beginPath();
         g.moveTo(a[0], a[1]);
@@ -501,14 +574,15 @@ export function setData(data) {
       g.restore();
       DISTRICTS.forEach((d) => {
         const cell = cellOf(d.col, d.row);
-        const pad = { x: cell.x, y: cell.y, w: CW, d: CH, z0: 0, z1: 0.14, c: d.tint, roof: d.tint };
-        const l2 = [P2(pad.x, pad.y + CH, 0), P2(pad.x + CW, pad.y + CH, 0), P2(pad.x + CW, pad.y + CH, 0.14), P2(pad.x, pad.y + CH, 0.14)];
-        const r = [P2(pad.x + CW, pad.y + CH, 0), P2(pad.x + CW, pad.y, 0), P2(pad.x + CW, pad.y, 0.14), P2(pad.x + CW, pad.y + CH, 0.14)];
+        const dh = dH(d);
+        const pad = { x: cell.x, y: cell.y, w: CW, d: dh, z0: 0, z1: 0.14, c: d.tint, roof: d.tint };
+        const l2 = [P2(pad.x, pad.y + dh, 0), P2(pad.x + CW, pad.y + dh, 0), P2(pad.x + CW, pad.y + dh, 0.14), P2(pad.x, pad.y + dh, 0.14)];
+        const r = [P2(pad.x + CW, pad.y + dh, 0), P2(pad.x + CW, pad.y, 0), P2(pad.x + CW, pad.y, 0.14), P2(pad.x + CW, pad.y + dh, 0.14)];
         quad(l2, shade(d.tint, 0.85));
         quad(r, shade(d.tint, 0.7));
-        quad([P2(pad.x, pad.y, 0.14), P2(pad.x + CW, pad.y, 0.14), P2(pad.x + CW, pad.y + CH, 0.14), P2(pad.x, pad.y + CH, 0.14)], d.tint);
+        quad([P2(pad.x, pad.y, 0.14), P2(pad.x + CW, pad.y, 0.14), P2(pad.x + CW, pad.y + dh, 0.14), P2(pad.x, pad.y + dh, 0.14)], d.tint);
         if (d.name === "Park") {
-          const px = cell.x + CW / 2, py = cell.y + CH / 2;
+          const px = cell.x + CW / 2, py = cell.y + dh / 2;
           g.save();
           const O2 = P2(px, py, 0.14), U3 = P2(px + 1, py, 0.14), V2 = P2(px, py + 1, 0.14);
           g.setTransform((U3[0] - O2[0]) * dpr, (U3[1] - O2[1]) * dpr, (V2[0] - O2[0]) * dpr, (V2[1] - O2[1]) * dpr, O2[0] * dpr, O2[1] * dpr);
@@ -662,14 +736,9 @@ export function setData(data) {
         }
         chip(a[0], a[1], s.name, s.id, 12, la2);
       });
-      const da2 = 1 - smooth(1.25, 1.8, ratio);
-      DISTRICTS.forEach((d, di) => {
-        const cell = cellOf(d.col, d.row);
-        const a = P2(cell.x + CW / 2, cell.y + CH / 2, 7.2);
-        const col = d.name === "Park" ? "#7ccf5a" : "#ffd166";
-        pill(a[0], a[1], d.name, col, da2);
-        void di;
-      });
+      const da2 = 1 - smooth(1.35, 2.0, cam.s / cover);
+      void ratio;
+      DISTRICTS.forEach((d) => drawBanner(d, da2, now));
       if (hover && !namesOn) {
         const i = info[hover];
         const a = P2(i.cx, i.cy, i.top + 0.2);
@@ -821,7 +890,7 @@ export function setData(data) {
       focusDistrict(i) {
         const d = DISTRICTS[i];
         const cell = cellOf(d.col, d.row);
-        startFly({ cx: cell.x + CW / 2, cy: cell.y + CH / 2 + 1.5, s: Math.max(fit * 3, cover * 1.9) });
+        startFly({ cx: cell.x + CW / 2, cy: cell.y + dH(d) / 2 + 1.5, s: Math.max(fit * 3, cover * 1.9) });
       },
       setSelected(id2) {
         setSelectedInner(id2);
