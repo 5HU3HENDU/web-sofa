@@ -170,6 +170,45 @@
             "path": "M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z",
             "source": "Simple Icons (CC0)"
           }
+        },
+        {
+          "id": "letterboxd",
+          "name": "Letterboxd",
+          "domain": "letterboxd.com",
+          "description": "Log and review films with friends.",
+          "shape": "cube",
+          "colors": {
+            "brand": "#00E054",
+            "wall": "#14181C",
+            "trim": [
+              "#40BCF4",
+              "#FF8000"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "path": "M8.224 14.352a4.447 4.447 0 0 1-3.775 2.092C1.992 16.444 0 14.454 0 12s1.992-4.444 4.45-4.444c1.592 0 2.988.836 3.774 2.092-.427.682-.673 1.488-.673 2.352s.246 1.67.673 2.352zM15.101 12c0-.864.247-1.67.674-2.352-.786-1.256-2.183-2.092-3.775-2.092s-2.989.836-3.775 2.092c.427.682.674 1.488.674 2.352s-.247 1.67-.674 2.352c.786 1.256 2.183 2.092 3.775 2.092s2.989-.836 3.775-2.092A4.42 4.42 0 0 1 15.1 12zm4.45-4.444a4.447 4.447 0 0 0-3.775 2.092c.427.682.673 1.488.673 2.352s-.246 1.67-.673 2.352a4.447 4.447 0 0 0 3.775 2.092C22.008 16.444 24 14.454 24 12s-1.992-4.444-4.45-4.444z",
+            "source": "Simple Icons (CC0)"
+          }
+        },
+        {
+          "id": "cricbuzz",
+          "name": "Cricbuzz",
+          "domain": "cricbuzz.com",
+          "description": "Live cricket scores and news.",
+          "shape": "L",
+          "colors": {
+            "brand": "#2E8B57",
+            "wall": "#2E8B57",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "C",
+            "source": "letter badge"
+          }
         }
       ]
     },
@@ -363,6 +402,44 @@
             "path": "M0 7.97v4.958c0 1.867 1.302 3.101 3 3.101.826 0 1.562-.316 2.094-.87v.736H6.27V7.97H5.082v4.888c0 1.257-.85 2.106-1.947 2.106-1.11 0-1.946-.827-1.946-2.106V7.971H0zm7.44 0v7.925h1.13v-.725c.521.532 1.257.86 2.06.86a3.006 3.006 0 0 0 3.034-3.01 3.01 3.01 0 0 0-3.033-3.024 2.86 2.86 0 0 0-2.049.861V7.971H7.439zm9.869 2.038c-1.687 0-2.965 1.37-2.965 3 0 1.72 1.334 3.01 3.066 3.01 1.053 0 1.913-.463 2.49-1.233l-.826-.611c-.43.577-.996.847-1.664.847-.973 0-1.753-.7-1.912-1.64h4.697v-.373c0-1.72-1.222-3-2.886-3zm6.295.068c-.634 0-1.098.294-1.381.758v-.713h-1.131v5.774h1.142V12.61c0-.894.544-1.47 1.291-1.47H24v-1.065h-.396zm-6.319.928c.85 0 1.564.588 1.756 1.47H15.52c.203-.882.916-1.47 1.765-1.47zm-6.732.012c1.086 0 1.98.883 1.98 2.004a1.993 1.993 0 0 1-1.98 2.001A1.989 1.989 0 0 1 8.56 13.02a1.99 1.99 0 0 1 1.992-2.004z",
             "source": "Simple Icons (CC0)"
           }
+        },
+        {
+          "id": "ixigo",
+          "name": "ixigo",
+          "domain": "ixigo.com",
+          "description": "Train, flight and bus tickets with live status.",
+          "shape": "stepped",
+          "colors": {
+            "brand": "#EC5B24",
+            "wall": "#EC5B24",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "I",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "rapido",
+          "name": "Rapido",
+          "domain": "rapido.bike",
+          "description": "Bike taxis and autos in Indian cities.",
+          "shape": "twin",
+          "colors": {
+            "brand": "#FFD60A",
+            "wall": "#FFD60A",
+            "trim": [
+              "#1a1a1a"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "R",
+            "source": "letter badge"
+          }
         }
       ]
     },
@@ -432,6 +509,63 @@
             "path": "M6.056 12.132v-4.92h1.2v3.026c.59-.703 1.402-.906 2.202-.906 1.34 0 2.828.904 2.828 2.855 0 .233-.015.457-.06.668.24-.953 1.274-1.305 2.896-1.344.51-.018 1.095-.018 1.56-.018v-.135c0-.885-.556-1.244-1.53-1.244-.72 0-1.245.3-1.305.81h-1.275c.136-1.29 1.5-1.62 2.686-1.62 1.064 0 1.995.27 2.415 1.02l-.436-.84h1.41l2.055 4.125 2.055-4.126H24l-3.72 7.305h-1.346l1.07-2.04-2.33-4.38c.13.255.2.555.2.93v2.46c0 .346.01.69.04 1.005H16.8a6.543 6.543 0 01-.046-.765c-.603.734-1.32.96-2.32.96-1.48 0-2.272-.78-2.272-1.695 0-.15.015-.284.037-.405-.3 1.246-1.36 2.086-2.767 2.086-.87 0-1.694-.315-2.2-.93 0 .24-.015.494-.04.734h-1.18c.02-.39.04-.855.04-1.245v-1.05h-4.83c.065 1.095.818 1.74 1.853 1.74.718 0 1.355-.3 1.568-.93h1.24c-.24 1.29-1.61 1.725-2.79 1.725C.95 15.009 0 13.822 0 12.232c0-1.754.982-2.91 3.116-2.91 1.688 0 2.93.886 2.94 2.806v.005zm9.137.183c-1.095.034-1.77.233-1.77.95 0 .465.36.97 1.305.97 1.26 0 1.935-.69 1.935-1.814v-.13c-.45 0-.99.006-1.484.022h.012zm-6.06 1.875c1.11 0 1.876-.806 1.876-2.02s-.768-2.02-1.893-2.02c-1.11 0-1.89.806-1.89 2.02s.765 2.02 1.875 2.02h.03zm-4.35-2.514c-.044-1.125-.854-1.546-1.725-1.546-.944 0-1.694.474-1.815 1.546z",
             "source": "Simple Icons (CC0)"
           }
+        },
+        {
+          "id": "flipkart",
+          "name": "Flipkart",
+          "domain": "flipkart.com",
+          "description": "Large Indian online marketplace.",
+          "shape": "wide",
+          "colors": {
+            "brand": "#2874F0",
+            "wall": "#2874F0",
+            "trim": [
+              "#FFE500"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "F",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "cashify",
+          "name": "Cashify",
+          "domain": "cashify.in",
+          "description": "Sell old phones and gadgets, or buy refurbished.",
+          "shape": "cube",
+          "colors": {
+            "brand": "#00A0E3",
+            "wall": "#00A0E3",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "C",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "apple",
+          "name": "Apple",
+          "domain": "apple.com",
+          "description": "iPhone, Mac and the Apple store.",
+          "shape": "slab",
+          "colors": {
+            "brand": "#000000",
+            "wall": "#2b2b2d",
+            "trim": [
+              "#A2AAAD"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "path": "M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701",
+            "source": "Simple Icons (CC0)"
+          }
         }
       ]
     },
@@ -443,6 +577,750 @@
       },
       "tint": "#a8d58a",
       "sites": []
+    },
+    {
+      "name": "Health & body",
+      "layout": {
+        "col": 2,
+        "row": 0
+      },
+      "tint": "#dff2ee",
+      "sites": [
+        {
+          "id": "nhs",
+          "name": "NHS",
+          "domain": "nhs.uk",
+          "description": "UK health advice and services.",
+          "shape": "wide",
+          "colors": {
+            "brand": "#005EB8",
+            "wall": "#005EB8",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "N",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "healthline",
+          "name": "Healthline",
+          "domain": "healthline.com",
+          "description": "Plain-language health information.",
+          "shape": "tower",
+          "colors": {
+            "brand": "#00A88F",
+            "wall": "#00A88F",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "H",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "tata1mg",
+          "name": "Tata 1mg",
+          "domain": "1mg.com",
+          "description": "Order medicines and book lab tests.",
+          "shape": "stepped",
+          "colors": {
+            "brand": "#FF6F61",
+            "wall": "#FF6F61",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "T",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "apollo247",
+          "name": "Apollo 24|7",
+          "domain": "apollo247.com",
+          "description": "Doctor consults and pharmacy.",
+          "shape": "slab",
+          "colors": {
+            "brand": "#0087BA",
+            "wall": "#0087BA",
+            "trim": [
+              "#F7941D"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "A",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "clue",
+          "name": "Clue",
+          "domain": "helloclue.com",
+          "description": "Period and cycle tracking.",
+          "shape": "cube",
+          "colors": {
+            "brand": "#E8416B",
+            "wall": "#E8416B",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "C",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "lenskart",
+          "name": "Lenskart",
+          "domain": "lenskart.com",
+          "description": "Eyeglasses, lenses and eye tests.",
+          "shape": "twin",
+          "colors": {
+            "brand": "#00BAC6",
+            "wall": "#00BAC6",
+            "trim": [
+              "#1a1a4b"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "L",
+            "source": "letter badge"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Money",
+      "layout": {
+        "col": 3,
+        "row": 0
+      },
+      "tint": "#e5efe0",
+      "sites": [
+        {
+          "id": "zerodha",
+          "name": "Zerodha",
+          "domain": "zerodha.com",
+          "description": "Stock broker and Kite trading app.",
+          "shape": "tower",
+          "colors": {
+            "brand": "#387ED1",
+            "wall": "#387ED1",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "path": "M20.378 5.835A27.267 27.267 0 0124 12.169V0H13.666c2.486 1.343 4.763 3.308 6.712 5.835zM5.48 1.297c-1.914 0-3.755.409-5.48 1.166V24h22.944C22.766 11.44 15 1.297 5.48 1.297z",
+            "source": "Simple Icons (CC0)"
+          }
+        },
+        {
+          "id": "groww",
+          "name": "Groww",
+          "domain": "groww.in",
+          "description": "Stocks, mutual funds and more.",
+          "shape": "slab",
+          "colors": {
+            "brand": "#00D09C",
+            "wall": "#00D09C",
+            "trim": [
+              "#5367FF"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "G",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "smallcase",
+          "name": "smallcase",
+          "domain": "smallcase.com",
+          "description": "Ready-made stock baskets.",
+          "shape": "stepped",
+          "colors": {
+            "brand": "#2F98F3",
+            "wall": "#2F98F3",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "S",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "screener",
+          "name": "Screener",
+          "domain": "screener.in",
+          "description": "Search and analyse stocks.",
+          "shape": "cube",
+          "colors": {
+            "brand": "#1F9D55",
+            "wall": "#1F9D55",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "S",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "cleartax",
+          "name": "ClearTax",
+          "domain": "cleartax.in",
+          "description": "File income tax online.",
+          "shape": "wide",
+          "colors": {
+            "brand": "#FF6B1A",
+            "wall": "#FF6B1A",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "C",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "etmoney",
+          "name": "ET Money",
+          "domain": "etmoney.com",
+          "description": "Track and invest in mutual funds.",
+          "shape": "L",
+          "colors": {
+            "brand": "#7A3FF2",
+            "wall": "#7A3FF2",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "E",
+            "source": "letter badge"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Career & learning",
+      "layout": {
+        "col": 2,
+        "row": 1
+      },
+      "tint": "#e3e9f7",
+      "sites": [
+        {
+          "id": "wellfound",
+          "name": "Wellfound",
+          "domain": "wellfound.com",
+          "description": "Jobs at startups.",
+          "shape": "tower",
+          "colors": {
+            "brand": "#000000",
+            "wall": "#222222",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "path": "M23.998 8.128c.063-1.379-1.612-2.376-2.795-1.664-1.23.598-1.322 2.52-.156 3.234 1.2.862 2.995-.09 2.951-1.57zm0 7.748c.063-1.38-1.612-2.377-2.795-1.665-1.23.598-1.322 2.52-.156 3.234 1.2.863 2.995-.09 2.951-1.57zm-20.5 1.762L0 6.364h3.257l2.066 8.106 2.245-8.106h3.267l2.244 8.106 2.065-8.106h3.257l-3.54 11.274H11.39c-.73-2.713-1.46-5.426-2.188-8.14l-2.233 8.14H3.5z",
+            "source": "Simple Icons (CC0)"
+          }
+        },
+        {
+          "id": "roadmapsh",
+          "name": "roadmap.sh",
+          "domain": "roadmap.sh",
+          "description": "Step-by-step developer roadmaps.",
+          "shape": "slab",
+          "colors": {
+            "brand": "#000000",
+            "wall": "#1f1f1f",
+            "trim": [
+              "#fcd34d"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "path": "M20.693 0H3.307A3.307 3.307 0 0 0 0 3.307v17.386A3.307 3.307 0 0 0 3.307 24h17.386A3.307 3.307 0 0 0 24 20.693V3.307A3.307 3.307 0 0 0 20.693 0zm-7.706 9.18c-.349.031-.689.078-1.021.142-.333.063-.65.134-.95.214a3.64 3.64 0 0 0-.736.237v8.097a5.522 5.522 0 0 1-.76.143c-.333.047-.68.07-1.045.07a5.87 5.87 0 0 1-.95-.07 1.588 1.588 0 0 1-.688-.285 1.476 1.476 0 0 1-.452-.57c-.095-.253-.142-.578-.142-.974V9.061c0-.364.063-.673.19-.926.142-.27.34-.507.594-.713a3.93 3.93 0 0 1 .926-.546 9.133 9.133 0 0 1 2.54-.736 8.093 8.093 0 0 1 1.378-.119c.76 0 1.361.15 1.804.451.444.285.665.76.665 1.425 0 .222-.032.443-.095.665a3.075 3.075 0 0 1-.237.57c-.341 0-.682.016-1.021.047zm5.113 8.453c-.412.443-.974.665-1.686.665s-1.274-.222-1.686-.665c-.412-.443-.617-.998-.617-1.662 0-.665.205-1.22.617-1.663.412-.443.974-.664 1.686-.664s1.274.221 1.686.664c.411.444.617.998.617 1.663 0 .664-.206 1.219-.617 1.662z",
+            "source": "Simple Icons (CC0)"
+          }
+        },
+        {
+          "id": "coursera",
+          "name": "Coursera",
+          "domain": "coursera.org",
+          "description": "Online courses from universities.",
+          "shape": "campus",
+          "colors": {
+            "brand": "#0056D2",
+            "wall": "#0056D2",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "path": "M11.374 23.977c-4.183-.21-8.006-2.626-9.959-6.347-2.097-3.858-1.871-8.864.732-12.454C4.748 1.338 9.497-.698 14.281.23c4.583.857 8.351 4.494 9.358 8.911 1.122 4.344-.423 9.173-3.925 12.04-2.289 1.953-5.295 2.956-8.34 2.797zm7.705-8.05a588.737 588.737 0 0 0-3.171-1.887c-.903 1.483-2.885 2.248-4.57 1.665-2.024-.639-3.394-2.987-2.488-5.134.801-2.009 2.79-2.707 4.357-2.464a4.19 4.19 0 0 1 2.623 1.669c1.077-.631 2.128-1.218 3.173-1.855-2.03-3.118-6.151-4.294-9.656-2.754-3.13 1.423-4.89 4.68-4.388 7.919.54 3.598 3.73 6.486 7.716 6.404a7.664 7.664 0 0 0 6.404-3.563z",
+            "source": "Simple Icons (CC0)"
+          }
+        },
+        {
+          "id": "unstop",
+          "name": "Unstop",
+          "domain": "unstop.com",
+          "description": "Competitions, jobs and internships for students.",
+          "shape": "cube",
+          "colors": {
+            "brand": "#1C4980",
+            "wall": "#1C4980",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "U",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "scaler",
+          "name": "Scaler",
+          "domain": "scaler.com",
+          "description": "Tech courses and mentorship.",
+          "shape": "wide",
+          "colors": {
+            "brand": "#2D5BFF",
+            "wall": "#2D5BFF",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "S",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "upgrad",
+          "name": "upGrad",
+          "domain": "upgrad.com",
+          "description": "Online degrees and certificates.",
+          "shape": "stepped",
+          "colors": {
+            "brand": "#E4312B",
+            "wall": "#E4312B",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "U",
+            "source": "letter badge"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pets",
+      "layout": {
+        "col": 3,
+        "row": 1
+      },
+      "tint": "#f6ead7",
+      "sites": [
+        {
+          "id": "headsupfortails",
+          "name": "Heads Up For Tails",
+          "domain": "headsupfortails.com",
+          "description": "Pet food, toys and grooming.",
+          "shape": "cube",
+          "colors": {
+            "brand": "#F26B2A",
+            "wall": "#F26B2A",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "H",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "supertails",
+          "name": "Supertails",
+          "domain": "supertails.com",
+          "description": "Pet shop and vet care.",
+          "shape": "stepped",
+          "colors": {
+            "brand": "#00A19B",
+            "wall": "#00A19B",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "S",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "royalcanin",
+          "name": "Royal Canin",
+          "domain": "royalcanin.com",
+          "description": "Breed-specific pet food.",
+          "shape": "tower",
+          "colors": {
+            "brand": "#E2231A",
+            "wall": "#E2231A",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "R",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "purina",
+          "name": "Purina",
+          "domain": "purina.in",
+          "description": "Pet food and care advice.",
+          "shape": "slab",
+          "colors": {
+            "brand": "#D2232A",
+            "wall": "#D2232A",
+            "trim": [
+              "#2b2b2b"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "P",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "drools",
+          "name": "Drools",
+          "domain": "drools.com",
+          "description": "Indian pet food brand.",
+          "shape": "wide",
+          "colors": {
+            "brand": "#C8102E",
+            "wall": "#C8102E",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "D",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "bluecross",
+          "name": "Blue Cross of India",
+          "domain": "bluecrossofindia.org",
+          "description": "Animal welfare charity.",
+          "shape": "L",
+          "colors": {
+            "brand": "#1B5FAA",
+            "wall": "#1B5FAA",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "B",
+            "source": "letter badge"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fashion",
+      "layout": {
+        "col": 2,
+        "row": 2
+      },
+      "tint": "#f5e1ec",
+      "sites": [
+        {
+          "id": "myntra",
+          "name": "Myntra",
+          "domain": "myntra.com",
+          "description": "Fashion and lifestyle shopping.",
+          "shape": "tower",
+          "colors": {
+            "brand": "#FF3F6C",
+            "wall": "#FF3F6C",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "M",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "ajio",
+          "name": "AJIO",
+          "domain": "ajio.com",
+          "description": "Fashion from Reliance Retail.",
+          "shape": "slab",
+          "colors": {
+            "brand": "#2C4152",
+            "wall": "#2C4152",
+            "trim": [
+              "#C5A25D"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "A",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "nykaafashion",
+          "name": "Nykaa Fashion",
+          "domain": "nykaafashion.com",
+          "description": "Clothes, shoes and accessories.",
+          "shape": "stepped",
+          "colors": {
+            "brand": "#FC2779",
+            "wall": "#FC2779",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "N",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "souled",
+          "name": "The Souled Store",
+          "domain": "thesouledstore.com",
+          "description": "Pop-culture merchandise and apparel.",
+          "shape": "cube",
+          "colors": {
+            "brand": "#E8412C",
+            "wall": "#E8412C",
+            "trim": [
+              "#1a1a1a"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "T",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "bewakoof",
+          "name": "Bewakoof",
+          "domain": "bewakoof.com",
+          "description": "Casual wear and graphic tees.",
+          "shape": "wide",
+          "colors": {
+            "brand": "#FFC20E",
+            "wall": "#FFC20E",
+            "trim": [
+              "#1a1a1a"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "B",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "hm",
+          "name": "H&M",
+          "domain": "hm.com",
+          "description": "Fashion and basics.",
+          "shape": "campus",
+          "colors": {
+            "brand": "#E50010",
+            "wall": "#E50010",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "H",
+            "source": "letter badge"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Home & gadgets",
+      "layout": {
+        "col": 3,
+        "row": 2
+      },
+      "tint": "#eae4f2",
+      "sites": [
+        {
+          "id": "ikea",
+          "name": "IKEA",
+          "domain": "ikea.com",
+          "description": "Furniture and home furnishings.",
+          "shape": "wide",
+          "colors": {
+            "brand": "#0058A3",
+            "wall": "#0058A3",
+            "trim": [
+              "#FFDA1A"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "path": "M0 7.2v9.6h24V7.2H0zm12.002 9.12C5.308 16.32.48 14.36.48 12s4.831-4.32 11.522-4.32c6.69 0 11.518 1.96 11.518 4.32s-4.824 4.32-11.518 4.32zm-.225-6.062h4.176v.964c-.103-.047-.203-.047-.306-.047h-1.758v.46h1.689v.732h-1.689v.457h1.758c.103 0 .203 0 .306-.05v.967h-4.176c.052-.101.052-.198.052-.299V10.56c0-.101 0-.198-.052-.302zm-7.076.302v2.881c0 .101 0 .198.052.299H2.4c.052-.101.052-.198.052-.299V10.56c0-.101 0-.198-.052-.299h2.353c-.052.101-.052.198-.052.299zm6.447 2.881c.076.107.158.208.255.299H8.805c0-.101-.1-.306-.21-.467-.11-.161-.705-1.044-.705-1.044v1.212c0 .101 0 .198.052.299H5.778c.052-.101.052-.198.052-.299V10.56c0-.101 0-.198-.052-.299h2.164c-.052.101-.052.198-.052.299v1.259s.691-.88.85-1.085c.12-.154.268-.373.268-.473h2.257c-.155.101-.327.282-.468.45l-.826.984s1.039 1.548 1.177 1.746zm10.546-3.005a.178.178 0 0 0-.175-.178h-.21v.551h.083v-.195h.12l.11.195h.093l-.12-.212a.184.184 0 0 0 .099-.161zm-.189.101h-.114v-.191h.124c.055 0 .093.047.093.101 0 .053-.048.093-.103.09zm-.021-.457h-.031a.444.444 0 0 0-.437.457c0 .007 0 .017-.003.023a.466.466 0 0 0 .482.447.464.464 0 0 0 .458-.47v-.017a.454.454 0 0 0-.469-.44zm0 .823a.372.372 0 0 1-.375-.366v-.027a.357.357 0 0 1 .375-.339c.206 0 .375.165.375.366s-.168.366-.375.366zm-.877-.339c-.038-.101-.093-.198-.065-.299h-3.017c.014.101-.024.198-.062.299l-1.07 2.881a.852.852 0 0 1-.162.299h1.785c-.014-.101.024-.198.058-.299.034-.101.072-.198.072-.198l.021-.054h1.304l.021.05c.048.118.083.198.083.198.041.101.079.198.069.299h2.263a.837.837 0 0 1-.169-.299 690.277 690.277 0 0 0-1.131-2.877zm-2.167 1.893c.155-.42.289-.772.299-.806.028-.074.048-.151.062-.228.017.077.041.154.069.228l.316.806h-.746z",
+            "source": "Simple Icons (CC0)"
+          }
+        },
+        {
+          "id": "urbancompany",
+          "name": "Urban Company",
+          "domain": "urbancompany.com",
+          "description": "Book home services.",
+          "shape": "cube",
+          "colors": {
+            "brand": "#1A1A1A",
+            "wall": "#1A1A1A",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "U",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "pepperfry",
+          "name": "Pepperfry",
+          "domain": "pepperfry.com",
+          "description": "Furniture and decor.",
+          "shape": "L",
+          "colors": {
+            "brand": "#F26722",
+            "wall": "#F26722",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "P",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "urbanladder",
+          "name": "Urban Ladder",
+          "domain": "urbanladder.com",
+          "description": "Furniture and home decor.",
+          "shape": "slab",
+          "colors": {
+            "brand": "#E8541E",
+            "wall": "#E8541E",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "U",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "croma",
+          "name": "Croma",
+          "domain": "croma.com",
+          "description": "Electronics retailer from Tata.",
+          "shape": "tower",
+          "colors": {
+            "brand": "#00B37E",
+            "wall": "#00B37E",
+            "trim": [
+              "#1a1a1a"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "text": "C",
+            "source": "letter badge"
+          }
+        },
+        {
+          "id": "samsung",
+          "name": "Samsung",
+          "domain": "samsung.com",
+          "description": "Phones, TVs and appliances.",
+          "shape": "stepped",
+          "colors": {
+            "brand": "#1428A0",
+            "wall": "#1428A0",
+            "trim": [
+              "#ffffff"
+            ]
+          },
+          "logo": {
+            "viewBox": "0 0 24 24",
+            "path": "M19.8166 10.2808l.0459 2.6934h-.023l-.7793-2.6934h-1.2837v3.3925h.8481l-.0458-2.785h.023l.8366 2.785h1.2264v-3.3925zm-16.149 0l-.6418 3.427h.9284l.4699-3.1175h.0229l.4585 3.1174h.9169l-.6304-3.4269zm5.1805 0l-.424 2.6132h-.023l-.424-2.6132H6.5788l-.0688 3.427h.8596l.023-3.0832h.0114l.573 3.0831h.8711l.5731-3.083h.023l.0228 3.083h.8596l-.0802-3.4269zm-7.2664 2.4527c.0343.0802.0229.1949.0114.2522-.0229.1146-.1031.2292-.3324.2292-.2177 0-.3438-.126-.3438-.3095v-.3323H0v.2636c0 .7679.6074.9971 1.2493.9971.6189 0 1.1346-.2178 1.2149-.7794.0458-.298.0114-.4928 0-.5616-.1605-.722-1.467-.9283-1.5588-1.3295-.0114-.0688-.0114-.1375 0-.1834.023-.1146.1032-.2292.3095-.2292.2063 0 .321.126.321.3095v.2063h.8595v-.2407c0-.745-.6762-.8596-1.1576-.8596-.6074 0-1.1117.2063-1.2034.7564-.023.149-.0344.2866.0114.4585.1376.7106 1.364.9169 1.5358 1.3524m11.152 0c.0343.0803.0228.1834.0114.2522-.023.1146-.1032.2292-.3324.2292-.2178 0-.3438-.126-.3438-.3095v-.3323h-.917v.2636c0 .7564.596.9857 1.2379.9857.6189 0 1.1232-.2063 1.2034-.7794.0459-.298.0115-.4814 0-.5616-.1375-.7106-1.4327-.9284-1.5243-1.318-.0115-.0688-.0115-.1376 0-.1835.0229-.1146.1031-.2292.3094-.2292.1948 0 .321.126.321.3095v.2063h.848v-.2407c0-.745-.6647-.8596-1.146-.8596-.6075 0-1.1004.1948-1.192.7564-.023.149-.023.2866.0114.4585.1376.7106 1.341.9054 1.513 1.3524m2.8882.4585c.2407 0 .3094-.1605.3323-.2522.0115-.0343.0115-.0917.0115-.126v-2.533h.871v2.4642c0 .0688 0 .1948-.0114.2292-.0573.6419-.5616.8482-1.192.8482-.6303 0-1.1346-.2063-1.192-.8482 0-.0344-.0114-.1604-.0114-.2292v-2.4642h.871v2.533c0 .0458 0 .0916.0115.126 0 .0917.0688.2522.3095.2522m7.1518-.0344c.2522 0 .3324-.1605.3553-.2522.0115-.0343.0115-.0917.0115-.126v-.4929h-.3553v-.5043H24v.917c0 .0687 0 .1145-.0115.2292-.0573.6303-.596.8481-1.2034.8481-.6075 0-1.1461-.2178-1.2034-.8481-.0115-.1147-.0115-.1605-.0115-.2293v-1.444c0-.0574.0115-.172.0115-.2293.0802-.6419.596-.8482 1.2034-.8482s1.1347.2063 1.2034.8482c.0115.1031.0115.2292.0115.2292v.1146h-.8596v-.1948s0-.0803-.0115-.1261c-.0114-.0802-.0802-.2521-.3438-.2521-.2521 0-.321.1604-.3438.2521-.0115.0458-.0115.1032-.0115.1605v1.5702c0 .0458 0 .0916.0115.126 0 .0917.0917.2522.3323.2522",
+            "source": "Simple Icons (CC0)"
+          }
+        }
+      ]
     }
   ]
 }

@@ -43,11 +43,12 @@ async function main() {
     $("mode-25d").setAttribute("aria-pressed", String(!iso));
     $("tilt-row").hidden = iso;
     if (iso) { $("tilt").value = 0; city.setTilt(ISO); }
+    if (!iso) city.setTilt(ISO + Number($("tilt").value));
   };
   $("mode-iso").onclick = () => setMode(true);
   $("mode-25d").onclick = () => setMode(false);
   $("tilt").oninput = (e) => city.setTilt(ISO + Number(e.target.value));
-  setMode(true);
+  setMode(false);
   DISTRICTS.forEach((d, i) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "wc-chip"; b.textContent = d.name;

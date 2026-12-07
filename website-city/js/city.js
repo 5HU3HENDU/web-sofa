@@ -5,14 +5,19 @@ export function setData(data) {
   DISTRICTS = data.categories.map((c) => ({ name: c.name, col: c.layout.col, row: c.layout.row, tint: c.tint }));
   SITES = data.categories.flatMap((c) => c.sites.map((s) => ({
     id: s.id, name: s.name, cat: c.name, domain: s.domain, desc: s.description, shape: s.shape,
-    brand: s.colors.brand, wall: s.colors.wall, trim: s.colors.trim, path: s.logo.path
+    brand: s.colors.brand, wall: s.colors.wall, trim: s.colors.trim, path: s.logo.path, mono: s.logo.text || s.name.trim()[0].toUpperCase()
   })));
+  COLS = Math.max(...DISTRICTS.map((d) => d.col)) + 1;
+  ROWS = Math.max(...DISTRICTS.map((d) => d.row)) + 1;
+  MAPX = COLS * CW + (COLS + 1) * R3;
+  MAPY = ROWS * CH + (ROWS + 1) * R3;
 }
 
   
   export function logoSrc(s, color) {
     const fill = color || s.brand;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${fill}"><path d="${s.path}"/></svg>`;
+    const inner = s.path ? `<path d="${s.path}"/>` : `<text x="12" y="18.5" font-size="19" font-weight="700" text-anchor="middle" font-family="Arial,Helvetica,sans-serif">${(s.mono || "?").replace(/[<>&]/g, "")}</text>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${fill}">${inner}</svg>`;
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
@@ -20,8 +25,10 @@ export function setData(data) {
   var CH = 8.6;
   var R3 = 2.4;
   var LOT = 4.3;
-  var MAPX = 2 * CW + 3 * R3;
-  var MAPY = 3 * CH + 4 * R3;
+  var COLS = 2, ROWS = 3;
+  var REF_X = 2 * CW + 3 * R3, REF_Y = 3 * CH + 4 * R3;
+  var MAPX = REF_X;
+  var MAPY = REF_Y;
   var C = Math.SQRT1_2;
   function hex2rgb(h2) {
     if (h2.startsWith("rgb")) return (h2.match(/\d+/g) || ["128", "128", "128"]).slice(0, 3).map(Number);
@@ -108,6 +115,7 @@ export function setData(data) {
     let pitch = 50 * Math.PI / 180;
     const cam = { cx: MAPX / 2, cy: MAPY / 2, s: 8 };
     let fit = 8;
+    let cover = 8;
     let fly = null;
     let hover = null;
     let selected = null;
@@ -166,17 +174,18 @@ export function setData(data) {
     });
     const carCols = ["#e63946", "#f4a261", "#2a9d8f", "#457b9d", "#f1faee", "#ffd166", "#9b5de5", "#222222"];
     const cars = [];
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 12 + COLS * ROWS * 3; i++) {
       const axis = i % 2 ? "x" : "y";
       const dir = rnd() < 0.5 ? 1 : -1;
-      const roadIdx = axis === "x" ? Math.floor(rnd() * 4) : Math.floor(rnd() * 3);
+      const roadIdx = axis === "x" ? Math.floor(rnd() * (ROWS + 1)) : Math.floor(rnd() * (COLS + 1));
       const centre = axis === "x" ? roadIdx * (CH + R3) + R3 / 2 : roadIdx * (CW + R3) + R3 / 2;
       cars.push({ axis, lane: centre + dir * 0.5, t: rnd() * (axis === "x" ? MAPX : MAPY), dir, v: 1.3 + rnd() * 1.4, c: carCols[i % carCols.length] });
     }
     const walkers = [];
     const shirts = ["#e76f51", "#264653", "#e9c46a", "#8ecae6", "#c77dff", "#2a9d8f"];
-    for (let i = 0; i < 14; i++) {
-      walkers.push({ cell: i % 5, t: rnd(), v: (0.012 + rnd() * 0.01) * (rnd() < 0.5 ? 1 : -1), c: i % 5 === 4 ? "#8d5a3b" : shirts[i % shirts.length], dog: i % 5 === 4 });
+    const walkCells = DISTRICTS.map((d, i) => i).filter((i) => DISTRICTS[i].name !== "Park");
+    for (let i = 0; i < 14 + walkCells.length * 3; i++) {
+      walkers.push({ cell: walkCells[i % walkCells.length], t: rnd(), v: (0.012 + rnd() * 0.01) * (rnd() < 0.5 ? 1 : -1), c: i % 5 === 4 ? "#8d5a3b" : shirts[i % shirts.length], dog: i % 5 === 4 });
     }
     function walkerPos(w2) {
       const d = DISTRICTS[w2.cell];
@@ -223,10 +232,14 @@ export function setData(data) {
       const ex = (MAPX + MAPY) * C;
       const ey = (MAPX + MAPY) * C * sinP() + 8 * cosP();
       fit = Math.min(W3 / (ex * 1.04), H2 / (ey * 1.04));
+      // opening zoom: one screen shows about a 2 x 3 district patch, whatever the viewport, however big the map
+      const rx = (REF_X + REF_Y) * C;
+      const ry = (REF_X + REF_Y) * C * sinP() + 8 * cosP();
+      cover = Math.max(W3 / (rx * 1.04), H2 / (ry * 1.04));
     }
     function resetCam(animate) {
       setFit();
-      const to = { cx: MAPX / 2, cy: MAPY / 2 + 1, s: fit };
+      const to = { cx: MAPX / 2, cy: MAPY / 2 + 1, s: cover };
       if (animate) startFly(to);
       else {
         cam.cx = to.cx;
@@ -412,7 +425,7 @@ export function setData(data) {
       g.strokeStyle = "#e9dca4";
       g.lineWidth = Math.max(1, cam.s * 0.07);
       g.setLineDash([cam.s * 0.8, cam.s * 0.7]);
-      for (let r = 0; r < 4; r++) {
+      for (let r = 0; r < ROWS + 1; r++) {
         const yc2 = r * (CH + R3) + R3 / 2;
         const a = P2(0, yc2, 0), b = P2(MAPX, yc2, 0);
         g.beginPath();
@@ -420,7 +433,7 @@ export function setData(data) {
         g.lineTo(b[0], b[1]);
         g.stroke();
       }
-      for (let c = 0; c < 3; c++) {
+      for (let c = 0; c < COLS + 1; c++) {
         const xc2 = c * (CW + R3) + R3 / 2;
         const a = P2(xc2, 0, 0), b = P2(xc2, MAPY, 0);
         g.beginPath();
