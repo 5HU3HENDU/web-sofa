@@ -25,7 +25,6 @@ function close() { card.hidden = true; city && city.setSelected(null); }
 async function main() {
   const res = await fetch("data/sites.json");
   setData(await res.json());
-  $("sub").textContent = SITES.length + " sites in " + (DISTRICTS.length - 1) + " districts. Drag to move, pinch or scroll to zoom, tap a building.";
   city = createCity(canvas, showCard);
   new ResizeObserver(() => city.resize()).observe(stage);
   $("card-x").onclick = close;
