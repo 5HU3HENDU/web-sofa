@@ -36,18 +36,24 @@ async function main() {
     $("settings").hidden = !open;
     $("gear").setAttribute("aria-expanded", String(open));
   };
-  const ISO = 50; // classic isometric angle = tilt 0; the slider is an offset from it
-  const setMode = (iso) => {
-    $("mode-iso").setAttribute("aria-pressed", String(iso));
-    $("mode-25d").setAttribute("aria-pressed", String(!iso));
-    $("tilt-row").hidden = iso;
-    if (iso) { $("tilt").value = -18; city.setTilt(ISO); }
-    if (!iso) city.setTilt(ISO + Number($("tilt").value));
+  const ISO = 50; // classic angle = tilt 0; the slider is an offset from it
+  const KEY = "webcity.settings";
+  let st = { tilt: -18, names: "wall" };
+  try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+  st.tilt = Math.max(-18, Math.min(18, Number(st.tilt) || 0));
+  if (st.names !== "tip") st.names = "wall";
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const apply = () => {
+    $("tilt").value = st.tilt;
+    city.setTilt(ISO + st.tilt);
+    $("names-wall").setAttribute("aria-pressed", String(st.names === "wall"));
+    $("names-tip").setAttribute("aria-pressed", String(st.names === "tip"));
+    city.setNames(st.names === "wall");
   };
-  $("mode-iso").onclick = () => setMode(true);
-  $("mode-25d").onclick = () => setMode(false);
-  $("tilt").oninput = (e) => city.setTilt(ISO + Number(e.target.value));
-  setMode(false);
+  $("tilt").oninput = (e) => { st.tilt = Number(e.target.value); city.setTilt(ISO + st.tilt); save(); };
+  $("names-wall").onclick = () => { st.names = "wall"; apply(); save(); };
+  $("names-tip").onclick = () => { st.names = "tip"; apply(); save(); };
+  apply();
   DISTRICTS.forEach((d, i) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "wc-chip"; b.textContent = d.name;

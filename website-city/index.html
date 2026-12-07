@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WebCity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,10 +16,10 @@
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button>
     <div class="wc-settings" id="settings" hidden>
-      <div class="wc-set-row"><span class="wc-set-label">View</span>
-        <div class="wc-seg" role="group" aria-label="View">
-          <button type="button" class="wc-seg-b" id="mode-iso" aria-pressed="false">Isometric</button>
-          <button type="button" class="wc-seg-b" id="mode-25d" aria-pressed="true">2.5D</button>
+      <div class="wc-set-row"><span class="wc-set-label">Names</span>
+        <div class="wc-seg" role="group" aria-label="Names">
+          <button type="button" class="wc-seg-b" id="names-wall" aria-pressed="true">On buildings</button>
+          <button type="button" class="wc-seg-b" id="names-tip" aria-pressed="false">Tooltips</button>
         </div>
       </div>
       <label class="wc-tilt wc-set-row" id="tilt-row">Tilt<input type="range" id="tilt" min="-18" max="18" value="-18"></label>

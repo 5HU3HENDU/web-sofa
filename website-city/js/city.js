@@ -117,7 +117,9 @@ export function setData(data) {
     let fit = 8;
     let cover = 8;
     let fly = null;
+    const NAME_FONT = '"Fredoka", "Baloo 2", "Trebuchet MS", system-ui, sans-serif';
     let hover = null;
+    let namesOn = true;
     let selected = null;
     let polys = [];
     let raf = 0;
@@ -293,6 +295,34 @@ export function setData(data) {
           g.fillStyle = b.stripe[i];
           g.fillRect(0, 0.1 + i * 0.13, fw, 0.13);
         }
+      }
+      if (withSign && siteId && namesOn) {
+        const nm = info[siteId].name;
+        const maxW = fw * 0.92;
+        g.save();
+        g.font = "600 1px " + NAME_FONT;
+        g.textAlign = "center";
+        g.textBaseline = "top";
+        const words = nm.split(" ");
+        let lines = [nm];
+        let fs2 = Math.min(0.95, maxW / g.measureText(nm).width);
+        if (fs2 < 0.6 && words.length > 1) {
+          let best = null;
+          for (let k = 1; k < words.length; k++) {
+            const a = words.slice(0, k).join(" "), c = words.slice(k).join(" ");
+            const wmax = Math.max(g.measureText(a).width, g.measureText(c).width);
+            if (!best || wmax < best.w) best = { w: wmax, l: [a, c] };
+          }
+          lines = best.l;
+          fs2 = Math.min(0.95, maxW / best.w);
+        }
+        if (fs2 * cam.s >= 4) {
+          const ty = Math.min(sy + ph + 0.2, fh - lines.length * fs2 * 1.1 - 0.1);
+          g.fillStyle = light ? "#16181d" : "#ffffff";
+          g.font = "600 " + fs2 + "px " + NAME_FONT;
+          lines.forEach((ln, li) => g.fillText(ln, fw / 2, ty + li * fs2 * 1.1));
+        }
+        g.restore();
       }
       if (withSign && siteId) {
         const s = info[siteId].site;
@@ -591,7 +621,7 @@ export function setData(data) {
         const i = info[s.id];
         const a = P2(i.cx, i.cy, i.top + 0.2);
         if (a[0] < -60 || a[0] > W3 + 60 || a[1] < -20 || a[1] > H2 + 60) return;
-        if (s.id === hover) return;
+        if (namesOn || s.id === hover) return;
         if (la2 > 0) {
           const bk = Math.floor(a[0] / 130) + "," + Math.floor(a[1] / 44);
           if (taken.has(bk)) return;
@@ -607,7 +637,7 @@ export function setData(data) {
         pill(a[0], a[1], d.name, col, da2);
         void di;
       });
-      if (hover) {
+      if (hover && !namesOn) {
         const i = info[hover];
         const a = P2(i.cx, i.cy, i.top + 0.2);
         chip(a[0], a[1], i.name, hover, 14, 1);
@@ -751,6 +781,9 @@ export function setData(data) {
         pitch = deg * Math.PI / 180;
         setFit();
         cam.s = fit * keep;
+      },
+      setNames(v) {
+        namesOn = !!v;
       },
       focusDistrict(i) {
         const d = DISTRICTS[i];
