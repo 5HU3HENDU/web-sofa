@@ -41,7 +41,7 @@ async function main() {
     $("mode-iso").setAttribute("aria-pressed", String(iso));
     $("mode-25d").setAttribute("aria-pressed", String(!iso));
     $("tilt-row").hidden = iso;
-    if (iso) { $("tilt").value = 0; city.setTilt(ISO); }
+    if (iso) { $("tilt").value = -18; city.setTilt(ISO); }
     if (!iso) city.setTilt(ISO + Number($("tilt").value));
   };
   $("mode-iso").onclick = () => setMode(true);
