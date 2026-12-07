@@ -21,10 +21,10 @@ export function setData(data) {
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
 
-  var CW = 27;
-  var CH = 18;
+  var CW = 17.4;
+  var CH = 11.6;
   var R3 = 5;
-  var LOT = 9;
+  var LOT = 5.8;
   var COLS = 2, ROWS = 3;
   var REF_X = 2 * CW + 3 * R3, REF_Y = 3 * CH + 4 * R3;
   var MAPX = REF_X;
@@ -107,7 +107,8 @@ export function setData(data) {
         boxes.push(b(cx - 0.8, cy - 0.8, 1.6, 1.6, 3.2, 4.3, shade(wc2, 0.9), roof));
     }
     const top = Math.max(...boxes.map((q2) => q2.z1));
-    return { boxes, top, cx, cy, side };
+    const mb = boxes.reduce((a2, q2) => (q2.z1 > a2.z1 ? q2 : a2), boxes[0]);
+    return { boxes, top, cx, cy, side, fx: mb.x + mb.w / 2, fy: mb.y + mb.d / 2, fz: mb.z1 };
   }
   export function createCity(canvas, onSelect) {
     const g = canvas.getContext("2d");
@@ -146,7 +147,7 @@ export function setData(data) {
       const lx = cell.x + n % 3 * LOT;
       const ly = cell.y + Math.floor(n / 3) * LOT;
       const r = buildSite(s, lx, ly);
-      info[s.id] = { cx: r.cx, cy: r.cy, top: r.top, name: s.name, side: r.side, site: s };
+      info[s.id] = { cx: r.cx, cy: r.cy, top: r.top, name: s.name, side: r.side, site: s, fx: r.fx, fy: r.fy, fz: r.fz };
       r.boxes.forEach((bx) => statics.push({ key: 0, boxes: [bx], site: s.id }));
     });
     DISTRICTS.forEach((d, di) => {
@@ -274,43 +275,10 @@ export function setData(data) {
     }
     function decorateFace(b, fw, fh, siteId, withSign) {
       const light = lum(b.c) > 0.55;
-      let px = fw * 0.78 > 1.9 ? 1.9 : fw * 0.78;
-      let ph = px * 0.72;
-      let sx = (fw - px) / 2;
-      let sy = Math.max(0.5, (fh - ph) / 2);
-      // names mode: lay out the name first, then fit the logo plate above it so they never overlap
-      let nameLayout = null;
-      if (withSign && siteId && namesOn) {
-        const nm = info[siteId].name;
-        const maxW = fw * 0.92;
-        g.save();
-        g.font = "600 1px " + NAME_FONT;
-        const words = nm.split(" ");
-        let lines = [nm];
-        let fs2 = Math.min(0.95, maxW / g.measureText(nm).width);
-        if (fs2 < 0.6 && words.length > 1) {
-          let best = null;
-          for (let k = 1; k < words.length; k++) {
-            const a = words.slice(0, k).join(" "), c = words.slice(k).join(" ");
-            const wmax = Math.max(g.measureText(a).width, g.measureText(c).width);
-            if (!best || wmax < best.w) best = { w: wmax, l: [a, c] };
-          }
-          lines = best.l;
-          fs2 = Math.min(0.95, maxW / best.w);
-        }
-        g.restore();
-        // text may take at most 40% of the wall height
-        const maxBand = fh * 0.4;
-        let band = lines.length * fs2 * 1.1 + 0.1;
-        if (band > maxBand) { fs2 *= maxBand / band; band = maxBand; }
-        const top = 0.3, gap = 0.12;
-        const availH = fh - band - gap - top - 0.08;
-        if (availH < ph) { ph = Math.max(0.3, availH); px = Math.min(px, ph / 0.72); ph = px * 0.72; }
-        sx = (fw - px) / 2;
-        sy = top + Math.max(0, (availH - ph) / 2);
-        nameLayout = { lines, fs2, ty: sy + ph + gap };
-        if (window.__faceLog) window.__faceLog.push({ id: siteId, fw, fh, sy, ph, ty: nameLayout.ty, bottom: nameLayout.ty + lines.length * fs2 * 1.1, fs: fs2, lines: lines.length });
-      }
+      const px = fw * 0.78 > 1.9 ? 1.9 : fw * 0.78;
+      const ph = px * 0.72;
+      const sx = (fw - px) / 2;
+      const sy = Math.max(0.5, (fh - ph) / 2);
       const cols = Math.floor((fw - 0.3) / 0.55);
       const rows = Math.floor((fh - 0.5) / 0.7);
       g.fillStyle = light ? "rgba(20,40,70,0.22)" : "rgba(255,255,255,0.24)";
@@ -329,18 +297,6 @@ export function setData(data) {
           g.fillRect(0, 0.1 + i * 0.13, fw, 0.13);
         }
       }
-      if (nameLayout) {
-        const { lines, fs2, ty } = nameLayout;
-        if (fs2 * cam.s >= 4) {
-          g.save();
-          g.textAlign = "center";
-          g.textBaseline = "top";
-          g.fillStyle = light ? "#16181d" : "#ffffff";
-          g.font = "600 " + fs2 + "px " + NAME_FONT;
-          lines.forEach((ln, li) => g.fillText(ln, fw / 2, ty + li * fs2 * 1.1));
-          g.restore();
-        }
-      }
       if (withSign && siteId) {
         const s = info[siteId].site;
         g.fillStyle = plate[siteId];
@@ -354,6 +310,60 @@ export function setData(data) {
           const sz = Math.min(px, ph) - 0.3;
           g.drawImage(im, sx + (px - sz) / 2, sy + (ph - sz) / 2, sz, sz);
         }
+      }
+    }
+    const FLAG_Z2 = 9;
+    function drawFlag(siteId, now, part) {
+      const i = info[siteId];
+      const s = i.site;
+      // every flag flies at the same skyline height, above the tallest building (7.5),
+      // so no neighbour and no other flag can ever cover a flag
+      const base = P2(i.fx, i.fy, i.fz);
+      const tip = P2(i.fx, i.fy, FLAG_Z2);
+      if (part === "pole") {
+        g.strokeStyle = "#454a52";
+        g.lineWidth = Math.max(1, cam.s * 0.07);
+        g.beginPath();
+        g.moveTo(base[0], base[1]);
+        g.lineTo(tip[0], tip[1]);
+        g.stroke();
+        return;
+      }
+      const fh = Math.max(5, cam.s * 0.85);
+      let fs3 = fh * 0.52;
+      const withName = namesOn && fs3 >= 4;
+      g.font = "600 " + fs3 + "px " + NAME_FONT;
+      let tw = withName ? g.measureText(i.name).width : 0;
+      // keep the whole cloth within the lateral gap to the next flag (about 4 world units)
+      const maxTw = cam.s * 3.2 - fh * 0.8;
+      if (withName && tw > maxTw) {
+        fs3 = Math.max(4, fs3 * maxTw / tw);
+        g.font = "600 " + fs3 + "px " + NAME_FONT;
+        tw = g.measureText(i.name).width;
+      }
+      const fw = withName ? tw + fh * 0.8 : fh * 1.2;
+      const t = now / 1000 + i.fx * 0.7 + i.fy * 0.3;
+      const amp = Math.min(fh * 0.14, 2);
+      const N2 = 8;
+      const edge = [];
+      for (let k = 0; k <= N2; k++) edge.push([tip[0] + fw * k / N2, tip[1] + Math.sin(t * 3 + k * 0.9) * amp * k / N2]);
+      for (let k = N2; k >= 0; k--) edge.push([tip[0] + fw * k / N2, tip[1] + fh + Math.sin(t * 3 + 0.9 + k * 0.9) * amp * k / N2]);
+      g.beginPath();
+      g.moveTo(edge[0][0], edge[0][1]);
+      edge.forEach((pt) => g.lineTo(pt[0], pt[1]));
+      g.closePath();
+      g.fillStyle = s.brand;
+      g.fill();
+      g.lineWidth = Math.max(0.75, cam.s * 0.03);
+      g.strokeStyle = shade(s.brand, 0.6);
+      g.stroke();
+      if (withName) {
+        g.fillStyle = plate[siteId];
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText(i.name, tip[0] + fw / 2, tip[1] + fh / 2 + 0.5);
+        g.textAlign = "start";
+        g.textBaseline = "alphabetic";
       }
     }
     function drawBox(b, siteId) {
@@ -599,6 +609,11 @@ export function setData(data) {
           ]
         });
       });
+      SITES.forEach((s) => {
+        const i = info[s.id];
+        items.push({ key: keyOf(i.fx, i.fy, i.fz + 0.01), flag: s.id, part: "pole" });
+        items.push({ key: keyOf(i.fx, i.fy, FLAG_Z2), flag: s.id, part: "cloth" });
+      });
       walkers.forEach((w2) => {
         const p = walkerPos(w2);
         if (w2.dog) items.push({ key: keyOf(p.x, p.y), boxes: [{ x: p.x - 0.2, y: p.y - 0.1, w: 0.4, d: 0.2, z0: 0.14, z1: 0.38, c: w2.c, roof: w2.c }, { x: p.x + 0.12, y: p.y - 0.08, w: 0.16, d: 0.16, z0: 0.3, z1: 0.5, c: w2.c, roof: w2.c }] });
@@ -616,7 +631,8 @@ export function setData(data) {
           g.beginPath();
           g.arc(h2[0], h2[1], Math.max(1.2, cam.s * 0.11), 0, Math.PI * 2);
           g.fill();
-        } else if (it3.boxes) it3.boxes.forEach((b) => drawBox(b, it3.site));
+        } else if (it3.flag) drawFlag(it3.flag, now, it3.part);
+        else if (it3.boxes) it3.boxes.forEach((b) => drawBox(b, it3.site));
       });
       const hl2 = (id2, alpha) => {
         if (!id2) return;
