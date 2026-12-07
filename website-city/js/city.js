@@ -312,14 +312,14 @@ export function setData(data) {
         }
       }
     }
-    const FLAG_Z2 = 9;
+    const FLAG_RISE = 2.0; // pole height above each building's own roof
+    const flagZ = (i) => i.fz + FLAG_RISE;
     function drawFlag(siteId, now, part) {
       const i = info[siteId];
       const s = i.site;
-      // every flag flies at the same skyline height, above the tallest building (7.5),
-      // so no neighbour and no other flag can ever cover a flag
+      // short pole: each flag sits just above its own building roof
       const base = P2(i.fx, i.fy, i.fz);
-      const tip = P2(i.fx, i.fy, FLAG_Z2);
+      const tip = P2(i.fx, i.fy, flagZ(i));
       if (part === "pole") {
         g.strokeStyle = "#454a52";
         g.lineWidth = Math.max(1, cam.s * 0.07);
@@ -612,7 +612,7 @@ export function setData(data) {
       SITES.forEach((s) => {
         const i = info[s.id];
         items.push({ key: keyOf(i.fx, i.fy, i.fz + 0.01), flag: s.id, part: "pole" });
-        items.push({ key: keyOf(i.fx, i.fy, FLAG_Z2), flag: s.id, part: "cloth" });
+        items.push({ key: keyOf(i.fx, i.fy, flagZ(i)), flag: s.id, part: "cloth" });
       });
       walkers.forEach((w2) => {
         const p = walkerPos(w2);
