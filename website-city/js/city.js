@@ -30,7 +30,7 @@ export function setData(data) {
   var LOT = 5.8;
   var ROWH = [];
   // Airport block (flights/travel sites): one extra row of land at the front holds the runway.
-  const isAirport = (d) => d.name === "Travel & stays";
+  const isAirport = (d) => d.name === "Flights";
   function dLots(d) { return Math.max(2, Math.ceil(Math.max(d.count || 0, 1) / 3)) + (isAirport(d) ? 1 : 0); }
   let nowT = 0;
   function dH(d) { return dLots(d) * LOT; }
@@ -191,8 +191,9 @@ export function setData(data) {
     const apD = DISTRICTS.find(isAirport);
     const ap = apD ? (() => {
       const cell = cellOf(apD.col, apD.row);
-      const ry0 = cell.y + 3 * LOT + 0.7, ry1 = cell.y + 4 * LOT - 0.7;
-      const tcx = cell.x + CW - 1.6, tcy = cell.y + 3 * LOT - 1.5;
+      const bR = dLots(apD) - 1; // terminal rows; the last lot row holds apron + runway
+      const ry0 = cell.y + bR * LOT + 0.7, ry1 = cell.y + (bR + 1) * LOT - 0.7;
+      const tcx = cell.x + CW - 1.6, tcy = cell.y + bR * LOT - 1.5;
       statics.push({ key: 0, boxes: [{ x: tcx - 0.55, y: tcy - 0.55, w: 1.1, d: 1.1, z0: 0, z1: 4.4, c: "#e8e6df", roof: "#cfcdc6" }] });
       statics.push({ key: 0, boxes: [{ x: tcx - 1.1, y: tcy - 1.1, w: 2.2, d: 2.2, z0: 4.4, z1: 5.6, c: "#7fb8d6", roof: "#d9433b" }] });
       statics.push({ key: 0, boxes: [{ x: tcx - 0.06, y: tcy - 0.06, w: 0.12, d: 0.12, z0: 5.6, z1: 6.6, c: "#9aa0a8", roof: "#c9ced6" }] });
@@ -578,7 +579,7 @@ export function setData(data) {
       if (d.name === "Park" || alpha <= 0.01) return;
       const cell = cellOf(d.col, d.row);
       const dh = dH(d);
-      const ccx = cell.x + CW / 2, ccy = isAirport(d) ? cell.y + 3 * LOT - 3.6 : cell.y + dh - 2.7;
+      const ccx = cell.x + CW / 2, ccy = isAirport(d) ? cell.y + (dLots(d) - 1) * LOT - 3.6 : cell.y + dh - 2.7;
       const off = 2.3;
       const p1 = { x: ccx - off, y: ccy + off };
       const p2 = { x: ccx + off, y: ccy - off };
