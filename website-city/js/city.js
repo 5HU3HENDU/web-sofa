@@ -225,19 +225,50 @@ export function setData(data) {
       if (a <= 0.02) return;
       g.save();
       g.globalAlpha = a;
-      if (z > 0.1) {
-        const sh = P2(x, y, 0.16);
-        g.fillStyle = "rgba(0,0,0,0.22)";
+      // top-down airliner silhouette laid on the ground plane, lifted by z
+      const pitch = pl.land ? 0 : Math.min(0.5, z * 0.15);
+      const drawBody = (zz, flat) => {
+        const O = P2(x, y, zz), U = P2(x + 1, y, zz), V = P2(x, y + 1, zz);
+        g.save();
+        g.setTransform((U[0] - O[0]) * dpr, (U[1] - O[1]) * dpr, (V[0] - O[0]) * dpr, (V[1] - O[1]) * dpr, O[0] * dpr, O[1] * dpr);
+        const fill = (col, pts) => { g.fillStyle = col; g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); g.fill(); };
+        const wing = flat || shade("#e9edf2", 0.88), body = flat || "#fbfbfa";
+        // wings, swept back
+        [-1, 1].forEach((sd) => {
+          fill(wing, [[0.55, sd * 0.2], [0.05, sd * 0.2], [-0.75, sd * 1.65], [-1.05, sd * 1.65], [-0.62, sd * 0.2]]);
+          if (!flat) fill(pl.c, [[-0.75, sd * 1.65], [-1.05, sd * 1.65], [-1.0, sd * 1.5], [-0.78, sd * 1.5]]);
+          fill(wing, [[-1.25, sd * 0.15], [-1.75, sd * 0.7], [-1.95, sd * 0.7], [-1.8, sd * 0.15]]);
+        });
+        // fuselage with a rounded nose and tapered tail
+        g.fillStyle = body;
         g.beginPath();
-        g.ellipse(sh[0], sh[1], cam.s * 1.0, cam.s * 0.3, 0, 0, Math.PI * 2);
+        g.moveTo(1.95, 0);
+        g.quadraticCurveTo(1.75, 0.22, 1.2, 0.23);
+        g.lineTo(-1.2, 0.2);
+        g.quadraticCurveTo(-1.95, 0.08, -2.1, 0);
+        g.quadraticCurveTo(-1.95, -0.08, -1.2, -0.2);
+        g.lineTo(1.2, -0.23);
+        g.quadraticCurveTo(1.75, -0.22, 1.95, 0);
         g.fill();
-      }
-      const wing = shade(pl.c, 0.8);
-      drawBox({ x: x - 0.45, y: y - 1.05, w: 0.7, d: 2.1, z0: z + 0.3, z1: z + 0.37, c: wing, roof: wing });
-      drawBox({ x: x - 1.1, y: y - 0.05, w: 0.45, d: 0.1, z0: z + 0.5, z1: z + 1.05, c: pl.c, roof: pl.c });
-      drawBox({ x: x - 1.1, y: y - 0.45, w: 0.4, d: 0.9, z0: z + 0.38, z1: z + 0.43, c: wing, roof: wing });
-      drawBox({ x: x - 1.15, y: y - 0.21, w: 2.3, d: 0.42, z0: z + 0.14, z1: z + 0.56, c: "#f4f4f2", roof: "#ffffff" });
-      drawBox({ x: x - 0.2, y: y - 0.215, w: 1.4, d: 0.43, z0: z + 0.26, z1: z + 0.34, c: pl.c, roof: pl.c });
+        if (!flat) {
+          fill(pl.c, [[1.1, 0.06], [-1.6, 0.05], [-1.6, -0.05], [1.1, -0.06]]); // livery stripe
+          g.fillStyle = "#2b3a4a"; // cockpit
+          g.beginPath(); g.moveTo(1.75, 0); g.quadraticCurveTo(1.62, 0.13, 1.45, 0.12); g.lineTo(1.45, -0.12); g.quadraticCurveTo(1.62, -0.13, 1.75, 0); g.fill();
+          g.fillStyle = "#5d7ea0"; // window rows on both sides
+          for (let k = 0; k < 11; k++) { const u = 1.15 - k * 0.22; g.fillRect(u, 0.14, 0.08, 0.04); g.fillRect(u, -0.18, 0.08, 0.04); }
+          // engines
+          g.fillStyle = "#7c8591";
+          [-1, 1].forEach((sd) => { g.beginPath(); g.ellipse(0.0, sd * 0.78, 0.38, 0.13, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = "#2d333b"; g.beginPath(); g.ellipse(0.34, sd * 0.78, 0.05, 0.1, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = "#7c8591"; });
+        }
+        g.restore();
+      };
+      if (z > 0.1) drawBody(0.16, "rgba(0,0,0,0.2)");
+      drawBody(z + 0.3 + pitch * 0.2, null);
+      // tail fin standing up in the brand colour
+      const fz = z + 0.3 + pitch * 0.2;
+      const f0 = P2(x - 1.1, y, fz + 0.1), f1 = P2(x - 2.0, y, fz + 0.1), f2 = P2(x - 2.05, y, fz + 1.05), f3 = P2(x - 1.6, y, fz + 1.05);
+      g.fillStyle = pl.c;
+      g.beginPath(); g.moveTo(f0[0], f0[1]); g.lineTo(f1[0], f1[1]); g.lineTo(f2[0], f2[1]); g.lineTo(f3[0], f3[1]); g.closePath(); g.fill();
       g.restore();
     }
     function drawWindsock(now) {
@@ -664,6 +695,7 @@ export function setData(data) {
         if (isAirport(d) && ap) {
           const gq = (xa, ya, xb, yb, col) => quad([P2(xa, ya, 0.15), P2(xb, ya, 0.15), P2(xb, yb, 0.15), P2(xa, yb, 0.15)], col);
           gq(cell.x, ap.ry0 - 2.3, cell.x + CW, ap.ry0 - 0.1, "#8a929c"); // apron in front of the terminals
+          for (let xx = cell.x + 0.6; xx < cell.x + CW - 1; xx += 1.2) gq(xx, ap.ry0 - 0.55, xx + 0.6, ap.ry0 - 0.48, "#f2c230"); // taxi line
           gq(ap.x0, ap.ry0, ap.x1, ap.ry1, "#2f343c"); // runway
           gq(ap.x0, ap.ry0, ap.x1, ap.ry0 + 0.1, "#f5f5f0");
           gq(ap.x0, ap.ry1 - 0.1, ap.x1, ap.ry1, "#f5f5f0");
@@ -996,7 +1028,7 @@ export function setData(data) {
       focusDistrict(i) {
         const d = DISTRICTS[i];
         const cell = cellOf(d.col, d.row);
-        if (isAirport(d)) { startFly({ cx: cell.x + CW / 2 + 1, cy: cell.y + dH(d) / 2 + 3, s: Math.max(fit * 2.2, cover * 1.35) }); return; }
+        if (isAirport(d)) { startFly({ cx: cell.x + CW / 2 + 1, cy: cell.y + dH(d) / 2 + 3, s: Math.max(fit * 1.7, cover * 0.95) }); return; }
         startFly({ cx: cell.x + CW / 2, cy: cell.y + dH(d) / 2 + 1.5, s: Math.max(fit * 3, cover * 1.9) });
       },
       setSelected(id2) {
