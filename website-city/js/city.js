@@ -459,21 +459,21 @@ export function setData(data) {
       g.fillText(name, cx + 8 + ic2 + 5, cy + h2 / 2 + 0.5);
       g.restore();
     }
-    // per-district height of the tallest flag tip, so banners clear every flag
-    const catTop = {};
-    SITES.forEach((s) => { const i = info[s.id]; catTop[s.cat] = Math.max(catTop[s.cat] || 0, i.fz + FLAG_RISE); });
-    // Cloth banner stretched between two poles, sagging like the hand-drawn reference; carries the district name.
+    // per-district height of the tallest flag tip, from when banners floated above the buildings
+    // const catTop = {};
+    // SITES.forEach((s) => { const i = info[s.id]; catTop[s.cat] = Math.max(catTop[s.cat] || 0, i.fz + FLAG_RISE); });
+    // Small cloth banner standing on the ground at the front of the block, low between two short poles; carries the district name.
     function drawBanner(d, alpha, now) {
       if (d.name === "Park" || alpha <= 0.01) return;
       const cell = cellOf(d.col, d.row);
       const dh = dH(d);
-      const ccx = cell.x + CW / 2, ccy = cell.y + dh / 2;
-      const off = 4.6;
+      const ccx = cell.x + CW / 2, ccy = cell.y + dh - 2.7;
+      const off = 2.3;
       const p1 = { x: ccx - off, y: ccy + off };
       const p2 = { x: ccx + off, y: ccy - off };
-      const zTop = (catTop[d.name] || 5) + 3.7;
-      const b1 = P2(p1.x, p1.y, 0.14), t1 = P2(p1.x, p1.y, zTop + 0.35);
-      const b2 = P2(p2.x, p2.y, 0.14), t2 = P2(p2.x, p2.y, zTop + 0.35);
+      const zTop = 1.35; // low: below every roof sign and flag
+      const b1 = P2(p1.x, p1.y, 0.02), t1 = P2(p1.x, p1.y, zTop);
+      const b2 = P2(p2.x, p2.y, 0.02), t2 = P2(p2.x, p2.y, zTop);
       g.save();
       g.globalAlpha = alpha;
       g.strokeStyle = "#5a4632";
@@ -492,8 +492,8 @@ export function setData(data) {
       });
       const x1 = t1[0], y1 = t1[1], x2 = t2[0], y2 = t2[1];
       const wpx = x2 - x1;
-      // screen-space cloth height, like the site flags, so it stays readable at any tilt
-      const h = Math.max(14, Math.min(30, cam.s * 1.1));
+      // screen-space cloth height, like the site flags, so it stays readable at any tilt; never longer than its poles
+      const h = Math.max(8, Math.min(24, cam.s * 0.8, zTop * cosP() * cam.s * 0.72));
       const sag1 = h * 0.28, sag2 = h * 0.6;
       const N2 = 16;
       const topE = [], botE = [];
