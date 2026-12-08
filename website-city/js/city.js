@@ -29,7 +29,10 @@ export function setData(data) {
   var R3 = 5;
   var LOT = 5.8;
   var ROWH = [];
-  function dLots(d) { return Math.max(2, Math.ceil(Math.max(d.count || 0, 1) / 3)); }
+  // Airport block (flights/travel sites): one extra row of land at the front holds the runway.
+  const isAirport = (d) => d.name === "Travel & stays";
+  function dLots(d) { return Math.max(2, Math.ceil(Math.max(d.count || 0, 1) / 3)) + (isAirport(d) ? 1 : 0); }
+  let nowT = 0;
   function dH(d) { return dLots(d) * LOT; }
   function roadY(r) { let y = R3 / 2; for (let i = 0; i < r; i++) y += ROWH[i] + R3; return y; }
   var COLS = 2, ROWS = 3;
@@ -171,6 +174,7 @@ export function setData(data) {
       const used = bySlot[d.name] + 1;
       const slots = dLots(d) * 3;
       for (let n = used; n < slots; n++) {
+        if (isAirport(d)) break;
         const lx = cell.x + n % 3 * LOT;
         const ly = cell.y + Math.floor(n / 3) * LOT;
         statics.push({ key: 0, tree: { x: lx + 1.2, y: ly + 1.4, r: 0.8 } });
@@ -179,10 +183,86 @@ export function setData(data) {
       void di;
     });
     DISTRICTS.forEach((d) => {
-      if (d.name === "Park") return;
+      if (d.name === "Park" || isAirport(d)) return;
       const cell = cellOf(d.col, d.row);
       [[0.35, 0.35], [CW - 0.35, 0.35], [0.35, dH(d) - 0.35], [CW - 0.35, dH(d) - 0.35]].forEach(([dx, dy]) => statics.push({ key: 0, tree: { x: cell.x + dx, y: cell.y + dy, r: 0.4 } }));
     });
+    // ---- Airport block: control tower, windsock, and planes in the colours of the block's sites ----
+    const apD = DISTRICTS.find(isAirport);
+    const ap = apD ? (() => {
+      const cell = cellOf(apD.col, apD.row);
+      const ry0 = cell.y + 3 * LOT + 0.7, ry1 = cell.y + 4 * LOT - 0.7;
+      const tcx = cell.x + CW - 1.6, tcy = cell.y + 3 * LOT - 1.5;
+      statics.push({ key: 0, boxes: [{ x: tcx - 0.55, y: tcy - 0.55, w: 1.1, d: 1.1, z0: 0, z1: 4.4, c: "#e8e6df", roof: "#cfcdc6" }] });
+      statics.push({ key: 0, boxes: [{ x: tcx - 1.1, y: tcy - 1.1, w: 2.2, d: 2.2, z0: 4.4, z1: 5.6, c: "#7fb8d6", roof: "#d9433b" }] });
+      statics.push({ key: 0, boxes: [{ x: tcx - 0.06, y: tcy - 0.06, w: 0.12, d: 0.12, z0: 5.6, z1: 6.6, c: "#9aa0a8", roof: "#c9ced6" }] });
+      const cols = SITES.filter((q) => q.cat === apD.name).map((q) => q.brand).filter((c) => lum(c) < 0.8);
+      return { cell, ry0, ry1, rym: (ry0 + ry1) / 2, x0: cell.x + 0.4, x1: cell.x + CW - 0.4, wsx: cell.x + 1.0, wsy: ry1 + 0.35, cols: cols.length ? cols : ["#d9433b", "#2a6fdb", "#f08a24"] };
+    })() : null;
+    const planes = ap ? [0, 1, 2, 3].map((i) => ({ off: i * 5, land: i % 2 === 1, c: ap.cols[i % ap.cols.length] })) : [];
+    const PLANE_T = 20;
+    function planeState(pl) {
+      const cell = ap.cell;
+      const tp = ((nowT / 1000 + pl.off) % PLANE_T) / PLANE_T;
+      const liftX = cell.x + CW * 0.7;
+      let x, z = 0, a = 1;
+      if (!pl.land) {
+        const X0 = cell.x + 1.2, L = CW + 16 - 1.2;
+        x = X0 + L * tp * tp;
+        z = Math.max(0, x - liftX) * 0.55;
+        a = Math.min(1, tp * 14) * (1 - smooth(0.88, 1, tp));
+      } else {
+        const X0 = cell.x - 14, X1 = cell.x + CW - 2.2;
+        const u = Math.min(1, tp / 0.7);
+        x = X0 + (X1 - X0) * (1 - Math.pow(1 - u, 1.7));
+        z = Math.max(0, cell.x + 2.5 - x) * 0.5;
+        a = Math.min(1, tp * 14) * (1 - smooth(0.85, 1, tp));
+      }
+      return { x, y: ap.rym + (pl.land ? 0.9 : -0.9), z, a };
+    }
+    function drawPlane(pl) {
+      const { x, y, z, a } = planeState(pl);
+      if (a <= 0.02) return;
+      g.save();
+      g.globalAlpha = a;
+      if (z > 0.1) {
+        const sh = P2(x, y, 0.16);
+        g.fillStyle = "rgba(0,0,0,0.22)";
+        g.beginPath();
+        g.ellipse(sh[0], sh[1], cam.s * 1.0, cam.s * 0.3, 0, 0, Math.PI * 2);
+        g.fill();
+      }
+      const wing = shade(pl.c, 0.8);
+      drawBox({ x: x - 0.45, y: y - 1.05, w: 0.7, d: 2.1, z0: z + 0.3, z1: z + 0.37, c: wing, roof: wing });
+      drawBox({ x: x - 1.1, y: y - 0.05, w: 0.45, d: 0.1, z0: z + 0.5, z1: z + 1.05, c: pl.c, roof: pl.c });
+      drawBox({ x: x - 1.1, y: y - 0.45, w: 0.4, d: 0.9, z0: z + 0.38, z1: z + 0.43, c: wing, roof: wing });
+      drawBox({ x: x - 1.15, y: y - 0.21, w: 2.3, d: 0.42, z0: z + 0.14, z1: z + 0.56, c: "#f4f4f2", roof: "#ffffff" });
+      drawBox({ x: x - 0.2, y: y - 0.215, w: 1.4, d: 0.43, z0: z + 0.26, z1: z + 0.34, c: pl.c, roof: pl.c });
+      g.restore();
+    }
+    function drawWindsock(now) {
+      const base = P2(ap.wsx, ap.wsy, 0.14), tip = P2(ap.wsx, ap.wsy, 2.4);
+      g.strokeStyle = "#e8e6df";
+      g.lineWidth = Math.max(1.2, cam.s * 0.08);
+      g.beginPath();
+      g.moveTo(base[0], base[1]);
+      g.lineTo(tip[0], tip[1]);
+      g.stroke();
+      const L = cam.s * 1.5, hh = cam.s * 0.4;
+      for (let k = 0; k < 4; k++) {
+        const u0 = k / 4, u1 = (k + 1) / 4;
+        const w = (u) => Math.sin(now / 500 + u * 3) * cam.s * 0.1 * u;
+        const hA = (u) => hh * (1 - u * 0.55);
+        g.beginPath();
+        g.moveTo(tip[0] + L * u0, tip[1] + w(u0));
+        g.lineTo(tip[0] + L * u1, tip[1] + w(u1));
+        g.lineTo(tip[0] + L * u1, tip[1] + hA(u1) * 0.9 + w(u1));
+        g.lineTo(tip[0] + L * u0, tip[1] + hA(u0) + w(u0));
+        g.closePath();
+        g.fillStyle = k % 2 ? "#ffffff" : "#f26b21";
+        g.fill();
+      }
+    }
     const carCols = ["#e63946", "#f4a261", "#2a9d8f", "#457b9d", "#f1faee", "#ffd166", "#9b5de5", "#222222"];
     const cars = [];
     for (let i = 0; i < 12 + COLS * ROWS * 3; i++) {
@@ -194,7 +274,7 @@ export function setData(data) {
     }
     const walkers = [];
     const shirts = ["#e76f51", "#264653", "#e9c46a", "#8ecae6", "#c77dff", "#2a9d8f"];
-    const walkCells = DISTRICTS.map((d, i) => i).filter((i) => DISTRICTS[i].name !== "Park");
+    const walkCells = DISTRICTS.map((d, i) => i).filter((i) => DISTRICTS[i].name !== "Park" && !isAirport(DISTRICTS[i]));
     for (let i = 0; i < 14 + walkCells.length * 3; i++) {
       walkers.push({ cell: walkCells[i % walkCells.length], t: rnd(), v: (0.012 + rnd() * 0.01) * (rnd() < 0.5 ? 1 : -1), c: i % 5 === 4 ? "#8d5a3b" : shirts[i % shirts.length], dog: i % 5 === 4 });
     }
@@ -467,7 +547,7 @@ export function setData(data) {
       if (d.name === "Park" || alpha <= 0.01) return;
       const cell = cellOf(d.col, d.row);
       const dh = dH(d);
-      const ccx = cell.x + CW / 2, ccy = cell.y + dh - 2.7;
+      const ccx = cell.x + CW / 2, ccy = isAirport(d) ? cell.y + 3 * LOT - 3.6 : cell.y + dh - 2.7;
       const off = 2.3;
       const p1 = { x: ccx - off, y: ccy + off };
       const p2 = { x: ccx + off, y: ccy - off };
@@ -581,6 +661,25 @@ export function setData(data) {
         quad(l2, shade(d.tint, 0.85));
         quad(r, shade(d.tint, 0.7));
         quad([P2(pad.x, pad.y, 0.14), P2(pad.x + CW, pad.y, 0.14), P2(pad.x + CW, pad.y + dh, 0.14), P2(pad.x, pad.y + dh, 0.14)], d.tint);
+        if (isAirport(d) && ap) {
+          const gq = (xa, ya, xb, yb, col) => quad([P2(xa, ya, 0.15), P2(xb, ya, 0.15), P2(xb, yb, 0.15), P2(xa, yb, 0.15)], col);
+          gq(cell.x, ap.ry0 - 2.3, cell.x + CW, ap.ry0 - 0.1, "#8a929c"); // apron in front of the terminals
+          gq(ap.x0, ap.ry0, ap.x1, ap.ry1, "#2f343c"); // runway
+          gq(ap.x0, ap.ry0, ap.x1, ap.ry0 + 0.1, "#f5f5f0");
+          gq(ap.x0, ap.ry1 - 0.1, ap.x1, ap.ry1, "#f5f5f0");
+          for (let xx = ap.x0 + 2.6; xx < ap.x1 - 1.2; xx += 1.6) gq(xx, ap.rym - 0.07, xx + 0.8, ap.rym + 0.07, "#f5f5f0");
+          for (let k = 0; k < 5; k++) {
+            gq(ap.x0 + 0.5, ap.ry0 + 0.5 + k * 0.7, ap.x0 + 1.6, ap.ry0 + 0.8 + k * 0.7, "#f5f5f0");
+            gq(ap.x1 - 1.6, ap.ry0 + 0.5 + k * 0.7, ap.x1 - 0.5, ap.ry0 + 0.8 + k * 0.7, "#f5f5f0");
+          }
+          const rl = Math.max(1, cam.s * 0.07);
+          let idx = 0;
+          for (let xx = ap.x0 + 0.3; xx <= ap.x1; xx += 1.45, idx++) {
+            const on = Math.sin(nowT / 280 - idx * 0.55) > -0.2;
+            g.fillStyle = on ? "#ffd84a" : "#8a7a3c";
+            [ap.ry0 - 0.2, ap.ry1 + 0.2].forEach((yy) => { const q = P2(xx, yy, 0.16); g.beginPath(); g.arc(q[0], q[1], rl, 0, Math.PI * 2); g.fill(); });
+          }
+        }
         if (d.name === "Park") {
           const px = cell.x + CW / 2, py = cell.y + dh / 2;
           g.save();
@@ -636,6 +735,7 @@ export function setData(data) {
     }
     function frame(now) {
       if (!alive) return;
+      nowT = now;
       const dt3 = Math.min(0.05, (now - last) / 1e3);
       last = now;
       if (fly) {
@@ -688,6 +788,10 @@ export function setData(data) {
         items.push({ key: keyOf(i.fx, i.fy, i.fz + 0.01), flag: s.id, part: "pole" });
         items.push({ key: keyOf(i.fx, i.fy, flagZ(i)), flag: s.id, part: "cloth" });
       });
+      if (ap) {
+        planes.forEach((pl) => { const st = planeState(pl); items.push({ key: keyOf(st.x, st.y, 0) + (st.z > 1 ? 100 : 0), plane: pl }); });
+        items.push({ key: keyOf(ap.wsx, ap.wsy, 1), windsock: true });
+      }
       walkers.forEach((w2) => {
         const p = walkerPos(w2);
         if (w2.dog) items.push({ key: keyOf(p.x, p.y), boxes: [{ x: p.x - 0.2, y: p.y - 0.1, w: 0.4, d: 0.2, z0: 0.14, z1: 0.38, c: w2.c, roof: w2.c }, { x: p.x + 0.12, y: p.y - 0.08, w: 0.16, d: 0.16, z0: 0.3, z1: 0.5, c: w2.c, roof: w2.c }] });
@@ -697,6 +801,8 @@ export function setData(data) {
       drawSky(now); // behind buildings so clouds never cover names or logos
       items.forEach((it3) => {
         if (it3.tree) drawTree(it3.tree);
+        else if (it3.plane) drawPlane(it3.plane);
+        else if (it3.windsock) drawWindsock(now);
         else if (it3.person) {
           const { x: x2, y, c } = it3.person;
           drawBox({ x: x2 - 0.11, y: y - 0.11, w: 0.22, d: 0.22, z0: 0.1, z1: 0.55, c, roof: c });
@@ -890,6 +996,7 @@ export function setData(data) {
       focusDistrict(i) {
         const d = DISTRICTS[i];
         const cell = cellOf(d.col, d.row);
+        if (isAirport(d)) { startFly({ cx: cell.x + CW / 2 + 1, cy: cell.y + dH(d) / 2 + 3, s: Math.max(fit * 2.2, cover * 1.35) }); return; }
         startFly({ cx: cell.x + CW / 2, cy: cell.y + dH(d) / 2 + 1.5, s: Math.max(fit * 3, cover * 1.9) });
       },
       setSelected(id2) {
